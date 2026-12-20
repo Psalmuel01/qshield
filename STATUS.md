@@ -75,12 +75,14 @@ Reviewed landing and Transition Lab renders at 1440px and 390px, plus responsive
 - The separate hybrid executable was deployed on Stellar Testnet. See `deployments/testnet-hybrid.json` and `reports/hybrid-testnet.json`.
 - `reports/release-acceptance.json` records one-broadcast recovery of transaction `d261d0b6833648917d80235e77034911b45eefca424b21ce7bc05b6397fd1496` at ledger 6345534.
 - The production wallet identifies extension approvals, validates the Testnet network and times out before submission if no signed envelope is returned. A real extension session still requires manual approvals. The procedure is in `docs/FREIGHTER.md`.
+- `reports/browser-wallet-release.json` records five new confirmed Testnet transactions from the patched production build using a disposable outer-envelope signer. Fresh contexts restored the initial and successor backups. The retired backup was rejected before signing, and the contract ID stayed the same.
 - The Cryptography Lab compares archived local timings and raw signature sizes with separate confirmed Testnet spend observations, and labels its hybrid decision diagram illustrative.
 
 ### Public release candidate
 
-- Branch: `release/competitive`. The shipped Railway image was built from the tracked archive at `2b1f996`; main was not changed.
+- The Railway production image was built from the tracked archive at `a787713` on `release/competitive`. Deployment ID `508d7ba9-1c37-4179-9ef2-4c437a5743fd` reported success.
 - HTTPS frontend: https://qshield-production-53e50a09.up.railway.app. The health endpoint, Lab API and public Testnet read endpoints were checked.
-- A fresh public clone of `2b1f996` passed lockfile installation, lint, nine SDK tests, production build and 18 contrast checks. Four local Rust tests passed and the default WASM still reproduces the previous deployed artifact byte for byte.
-- The local production browser suite passed 86 checks across 320, 390, 768 and 1440px. The release branch [build CI](https://github.com/Psalmuel01/qshield/actions/runs/50596285844) and [manual Testnet CI](https://github.com/Psalmuel01/qshield/actions/runs/50596454277) passed, including the live Testnet job.
-- Submission packet: `docs/SUBMISSION.md` and the 28-second walkthrough recording. Manual Freighter approval, a live Testnet-reset rehearsal, and final submission remain open.
+- A fresh public clone of `a787713` passed lockfile installation, lint, nine SDK tests, production build and 18 contrast checks. Four local Rust tests passed and the default WASM still reproduces the previous deployed artifact byte for byte.
+- The local and hosted production browser suites each passed 87 checks across 320, 390, 768 and 1440px. The hosted run rechecked six Testnet receipts and verified that wallet controls remain disabled until the signing module loads. See `reports/hosted-ui-release.json`.
+- The [deployed revision’s CI](https://github.com/Psalmuel01/qshield/actions/runs/50596879224) and the separate [manual Testnet CI](https://github.com/Psalmuel01/qshield/actions/runs/50596454277) passed.
+- The submission packet lives in `docs/SUBMISSION.md`. The draft release contains the 28-second walkthrough and three evidence reports. Manual Freighter approval, the outstanding T09/T12 context cases, a live Testnet-reset rehearsal and final submission remain open.
