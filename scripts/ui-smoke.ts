@@ -25,13 +25,23 @@ try{
 
  for(const width of [1440,768,390,320]){
  await page.setViewportSize({width,height:1000});
- for(const [path,name] of [['/','landing'],['/app','overview'],['/app/inspect','inspect'],['/app/create','create'],['/app/manage','wallet'],[`/app/account/${account}`,'account'],[`/app/account/${account}/transition`,'transition'],[`/app/account/${account}/evidence`,'evidence'],['/docs','docs'],['/security','security']]){
+ for(const [path,name] of [['/','landing'],['/app','overview'],['/app/lab','lab'],['/app/inspect','inspect'],['/app/create','create'],['/app/manage','wallet'],[`/app/account/${account}`,'account'],[`/app/account/${account}/transition`,'transition'],[`/app/account/${account}/evidence`,'evidence'],['/docs','docs'],['/security','security']]){
  await page.goto(base+path);await page.locator('h1').waitFor();await page.waitForLoadState('networkidle');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name} fits ${width}px`);
- if((width===1440||width===768||width===390)&&['landing','transition','overview','inspect'].includes(name))await page.screenshot({path:`output/ui/${name}-${width}.png`,fullPage:true});
+ if((width===1440||width===768||width===390)&&['landing','transition','overview','inspect','lab'].includes(name))await page.screenshot({path:`output/ui/${name}-${width}.png`,fullPage:true});
  }
  }
  await page.setViewportSize({width:390,height:844});
+ await page.goto(base+'/app/lab');
+ await page.locator('[data-lab-plot]').getByRole('button',{name:/Ed25519/}).click();
+ check(await page.locator('[data-lab-focus]').getByRole('heading',{name:'Ed25519'}).isVisible(),'Lab selects the local Ed25519 baseline');
+ await page.getByRole('button',{name:'Confirmed Testnet'}).click();
+ check(await page.locator('[data-lab-plot] meter').count()===5,'Network chart includes three ML-DSA and two hybrid spends');
+ check(!await page.locator('[data-lab-plot]').getByRole('button',{name:/Ed25519/}).count(),'Local classical baseline is excluded from the network chart');
+ await page.getByRole('button',{name:'Ed25519 verified'}).click();
+ check(await page.getByText('Signature missing · policy rejects').isVisible(),'Hybrid illustration rejects a missing signer');
+ await page.getByRole('heading',{name:'Recorded Testnet result'}).waitFor();
+ check(await page.getByRole('link',{name:/Open confirmed hybrid spend/}).isVisible(),'Hybrid evidence links a confirmed spend');
  await page.goto(base+'/app/transition');
  await page.getByRole('button',{name:'Replay recorded rotation'}).click();
  await page.locator('[data-replay-status]').getByText('Successor spend confirmed',{exact:false}).waitFor();
@@ -58,9 +68,18 @@ try{
  await page.getByRole('button',{name:'Inspect account',exact:true}).click();
  await page.getByRole('heading',{name:'Verified QShield executable and policy'}).waitFor({timeout:25000});
  check(true,'Browser reads verified live QShield contract state');
- await page.goto(base+'/app/manage');
- await page.getByRole('button',{name:'Connect Freighter'}).click();
- await page.getByRole('status').filter({hasText:'Install or unlock Freighter'}).waitFor({timeout:15000});
+ const walletPage=await browser.newPage();
+ let releaseBundle!:()=>void;
+ const bundleGate=new Promise<void>(resolve=>{releaseBundle=resolve;});
+ await walletPage.route('**/wallet.js',async route=>{await bundleGate;await route.continue();});
+ await walletPage.goto(base+'/app/manage',{waitUntil:'domcontentloaded'});
+ const connect=walletPage.getByRole('button',{name:'Connect Freighter'});
+ await connect.waitFor();
+ check(await connect.isDisabled(),'Wallet controls stay disabled while the signing module loads');
+ releaseBundle();
+ await connect.click();
+ await walletPage.getByRole('status').filter({hasText:'Install or unlock Freighter'}).waitFor({timeout:15000});
+ await walletPage.close();
  check(true,'Wallet module reports missing extension');
  await page.goto(base+`/app/account/${account}/evidence`);await page.getByRole('button',{name:'Recheck Testnet receipts'}).click();await page.getByText('6 of 6 receipts matched.',{exact:false}).waitFor({timeout:45000});check(true,'Browser evidence action rechecks six live receipts');const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download JSON'}).click();const dl=await downloadPromise;check(dl.suggestedFilename()==='qshield-transition.json','Evidence JSON download works');
  await page.goto(base+'/missing-page');check(await page.getByRole('heading',{name:'This page isn’t here.'}).isVisible(),'Designed 404 renders');check((await page.request.get(base+'/missing-page')).status()===404,'Unknown routes return HTTP 404');

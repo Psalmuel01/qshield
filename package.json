@@ -19,7 +19,8 @@
     "verify:evidence": "node --import tsx scripts/verify-evidence.ts",
     "predev": "npm run build",
     "bench": "node --import tsx scripts/bench.ts",
-    "test:ui:wallet": "node --import tsx scripts/ui-wallet-test.ts"
+    "test:ui:wallet": "node --import tsx scripts/ui-wallet-test.ts",
+    "test:hybrid:testnet": "node --import tsx scripts/hybrid-testnet.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",

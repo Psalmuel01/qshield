@@ -14,14 +14,29 @@ function amount(input: string) {
   const [whole,fraction=''] = input.split('.');
   return BigInt(whole)*10000000n+BigInt(fraction.padEnd(7,'0'));
 }
+async function walletResponse<T>(request:Promise<T>, delay:number, message:string) {
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  try {
+    return await Promise.race([request,new Promise<never>((_resolve,reject)=>{
+      timer=setTimeout(()=>reject(Error(message)),delay);
+    })]);
+  } finally {clearTimeout(timer);}
+}
+
 async function connect(): Promise<Wallet> {
-  if (!(await freighter.isConnected()).isConnected) throw Error('Install or unlock Freighter to connect');
-  if ((await freighter.getNetwork()).networkPassphrase !== NETWORK) throw Error('Switch Freighter to Stellar Testnet');
-  const connection = await freighter.requestAccess();
+  const installed=await walletResponse(freighter.isConnected(),8000,'Freighter detection timed out. Unlock the extension and retry.');
+  if (!installed.isConnected) throw Error('Install or unlock Freighter to connect');
+  const connection=await walletResponse(freighter.requestAccess(),120000,'Freighter access approval timed out. Reopen the extension and retry.');
   if (connection.error || !StrKey.isValidEd25519PublicKey(connection.address)) throw Error('Wallet connection was declined or unavailable');
+  async function requireTestnet() {
+    const network=await walletResponse(freighter.getNetwork(),8000,'Freighter network check timed out.');
+    if (network.networkPassphrase!==NETWORK) throw Error('Switch Freighter to Stellar Testnet');
+  }
+  await requireTestnet();
   return {address:connection.address,async sign(xdr) {
-    if ((await freighter.getNetwork()).networkPassphrase !== NETWORK) throw Error('Freighter switched off Testnet');
-    const signed = await freighter.signTransaction(xdr,{address:connection.address,networkPassphrase:NETWORK});
+    await requireTestnet();
+    const signed=await walletResponse(freighter.signTransaction(xdr,{address:connection.address,networkPassphrase:NETWORK}),
+      90000,'Freighter transaction approval timed out. QShield did not submit an envelope.');
     if (signed.error || signed.signerAddress !== connection.address || !signed.signedTxXdr) throw Error('Wallet signature unavailable');
     return signed.signedTxXdr;
   }};
@@ -41,6 +56,7 @@ function download(serialized:string,name:string) {
 export function mountWallet() {
   const form = $<HTMLFormElement>('wallet-form');
   if (!form) return;
+  const fields=$<HTMLFieldSetElement>('wallet-fields');
   const output=$('wallet-status'), reviewDialog=$<HTMLDialogElement>('wallet-review');
   const password=$<HTMLInputElement>('wallet-password'), nextPassword=$<HTMLInputElement>('wallet-next-password');
   const backup=$<HTMLInputElement>('wallet-backup'), nextBackup=$<HTMLInputElement>('wallet-next-backup');
@@ -184,4 +200,6 @@ export function mountWallet() {
       busy=false;
     }
   });
+  fields.disabled=false;
+  announce('Connect Freighter to get started.');
 }

@@ -15,9 +15,9 @@ RUN npm ci --omit=dev
 COPY --from=build /app/dist ./dist
 COPY README.md STATUS.md ./
 COPY docs ./docs
-COPY contracts/qshield-account/src/lib.rs ./contracts/qshield-account/src/lib.rs
+COPY contracts/qshield-account/src/lib.rs contracts/qshield-account/src/hybrid.rs ./contracts/qshield-account/src/
 COPY deployments/testnet.json ./deployments/testnet.json
-COPY reports/latest.json reports/mldsa44-to-87.json reports/mldsa87-to-65.json ./reports/
+COPY reports/latest.json reports/mldsa44-to-87.json reports/mldsa87-to-65.json reports/hybrid-testnet.json reports/benchmark.json ./reports/
 USER node
 EXPOSE 3000
 CMD ["node","dist/server.mjs"]

@@ -7,4 +7,4 @@
 5. Download the JSON report and run the receipt verifier with the trusted WASM hash.
 6. In the browser wallet, connect a disposable funded Testnet Freighter account, generate and preserve a backup, deploy, deposit a small amount, spend, and rotate to a separately preserved successor backup. Capture this segment only after a real extension session has been verified.
 
-Use the actual receipt URLs and keep the network and contract-level scope visible. This is the recording outline. No video or public hosting URL has been produced.
+Use the actual receipt URLs and keep the network and contract-level scope visible. A 28-second silent browser recording is included in the release packet. The [hosted demo](https://qshield-production-53e50a09.up.railway.app) serves the same verified flow. The recording does not depict real Freighter approvals.
