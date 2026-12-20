@@ -1,0 +1,114 @@
+{
+  "savedBalanceContinuity": {
+    "before": "9990000",
+    "after": "9990000",
+    "matches": true,
+    "verification": "saved_observation"
+  },
+  "network": "TESTNET",
+  "verifiedAt": "2026-12-20T06:34:17.273Z",
+  "account": "CCF3IB23WJCBLZW5XFS62D2U2NQPAS6NK4IZTY5RV3QXHLY26K4GVVIY",
+  "receipts": [
+    {
+      "name": "Upload contract",
+      "hash": "122d94d0c6350b45cefc909da771d33c76b2583c5147ac41398361a05184204e",
+      "ledger": 6344873,
+      "actualFeeStroops": "39589732",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/122d94d0c6350b45cefc909da771d33c76b2583c5147ac41398361a05184204e",
+      "verification": "verified"
+    },
+    {
+      "name": "Deploy account",
+      "hash": "d0f17b3394db0cc75630cb01f18ceb8d86d13960da00941c251b7615f2c0d677",
+      "ledger": 6344874,
+      "actualFeeStroops": "2024852",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/d0f17b3394db0cc75630cb01f18ceb8d86d13960da00941c251b7615f2c0d677",
+      "verification": "verified"
+    },
+    {
+      "name": "Deposit test XLM",
+      "hash": "f98846d027d699da37ba33351e3270fad854af36e28ee7a0147991784cc33b7e",
+      "ledger": 6344876,
+      "actualFeeStroops": "681630",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/f98846d027d699da37ba33351e3270fad854af36e28ee7a0147991784cc33b7e",
+      "verification": "verified"
+    },
+    {
+      "name": "Active-key spend",
+      "hash": "9d2efef574d59b4087c0b34b6af85ffc7b303fd486431e5fa34e5dcdd580071f",
+      "ledger": 6344878,
+      "actualFeeStroops": "21194",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9d2efef574d59b4087c0b34b6af85ffc7b303fd486431e5fa34e5dcdd580071f",
+      "verification": "verified"
+    },
+    {
+      "name": "Rotate signing key",
+      "hash": "9af62fdb970e7a4d86b4d3c936efe9e7b27d6ff45598ec5aa6254dcc64f0ffb1",
+      "ledger": 6344881,
+      "actualFeeStroops": "42926",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/9af62fdb970e7a4d86b4d3c936efe9e7b27d6ff45598ec5aa6254dcc64f0ffb1",
+      "verification": "verified"
+    },
+    {
+      "name": "Successor-key spend",
+      "hash": "3117b4f80afbd3dadbad17c5abf1cd1f0074a36183ee5ae99d6fe8d4d26a6c85",
+      "ledger": 6344884,
+      "actualFeeStroops": "17807",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/3117b4f80afbd3dadbad17c5abf1cd1f0074a36183ee5ae99d6fe8d4d26a6c85",
+      "verification": "verified"
+    }
+  ],
+  "currentState": {
+    "verification": "observed",
+    "algorithm": "ML-DSA-65",
+    "epoch": 1,
+    "balanceStroops": "9980000",
+    "observedLedger": 6344960
+  },
+  "historicalChecks": [
+    {
+      "name": "constructor-wrong-asset",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "constructor-wrong-possession",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "prefunding-integrity",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "fee-source-only-spend",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "wrong-successor-possession",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "balance-and-epoch-continuity",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "retired-key-fresh-auth",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "stale-epoch",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "expired-auth",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "tampered-amount",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "reused-address-authorization",
+      "verification": "saved_observation"
+    }
+  ]
+}

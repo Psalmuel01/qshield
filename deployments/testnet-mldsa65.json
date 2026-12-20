@@ -1,0 +1,58 @@
+{
+  "network": "TESTNET",
+  "networkObservation": {
+    "friendbotUrl": "https://friendbot.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30
+  },
+  "account": "CATR3QG6GFKOFMMVP2HT744JPS4OPPXOR2O5ZWWFFYO7UXSZ7MXR563Z",
+  "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "wasmHash": "e58217da163ab7a8d0e7d598d29d6128ff3a1c7a4831a4f9b50966ca31b2e44a",
+  "feeSource": "GCGIZNDW6QV5MU4PC73RI66TXE5VQLE4CVHCQESKX3ZZB6VEFDFAMX4D",
+  "completedAt": "2026-12-20T06:11:58.022Z",
+  "transactions": [
+    {
+      "name": "Upload contract",
+      "hash": "ca60b39552c4136f45a5b4ecff71c56842c00af927ca213ef0568276477617a2",
+      "ledger": 6344685,
+      "actualFeeStroops": "20973",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ca60b39552c4136f45a5b4ecff71c56842c00af927ca213ef0568276477617a2"
+    },
+    {
+      "name": "Deploy account",
+      "hash": "dd6ed4b819df08299d8e3fb79db624994fcf0d8d5cad2d6dce3d953a9badca92",
+      "ledger": 6344686,
+      "actualFeeStroops": "1564636",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/dd6ed4b819df08299d8e3fb79db624994fcf0d8d5cad2d6dce3d953a9badca92"
+    },
+    {
+      "name": "Deposit test XLM",
+      "hash": "12296e54bb3b5804d2051d77af22613d44d837f1371497b5607ca773ba5e909a",
+      "ledger": 6344687,
+      "actualFeeStroops": "680977",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/12296e54bb3b5804d2051d77af22613d44d837f1371497b5607ca773ba5e909a"
+    },
+    {
+      "name": "Active-key spend",
+      "hash": "19349cc58d9aca2c3e8a0f1c4e7f73833aad5b057bb6055bdf896696c76aba8d",
+      "ledger": 6344689,
+      "actualFeeStroops": "17803",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/19349cc58d9aca2c3e8a0f1c4e7f73833aad5b057bb6055bdf896696c76aba8d"
+    },
+    {
+      "name": "Rotate signing key",
+      "hash": "69f8525cab6c97bdb6e05cf2ebd196df030006faa6bc7f2f2dda5719200ad46b",
+      "ledger": 6344690,
+      "actualFeeStroops": "39533",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/69f8525cab6c97bdb6e05cf2ebd196df030006faa6bc7f2f2dda5719200ad46b"
+    },
+    {
+      "name": "Successor-key spend",
+      "hash": "fac8471569c6f8f1a63e4a4780186d87a51e3fff11e31295f622915d11fa04df",
+      "ledger": 6344692,
+      "actualFeeStroops": "17803",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/fac8471569c6f8f1a63e4a4780186d87a51e3fff11e31295f622915d11fa04df"
+    }
+  ],
+  "sourceCommit": null
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "network": "TESTNET",
+  "startedAt": "2026-12-20T05:19:47.575Z",
+  "transactions": [
+    {
+      "hash": "fceb4a0ce22ad399184b5d10aa6fba23407bf0d130b848512146f780a6921d4d",
+      "ledger": 6344068,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/fceb4a0ce22ad399184b5d10aa6fba23407bf0d130b848512146f780a6921d4d"
+    },
+    {
+      "hash": "71525f68cc270007b6f506a59341121f35b106c8840bc2dc7c112627eda94dc5",
+      "ledger": 6344069,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/71525f68cc270007b6f506a59341121f35b106c8840bc2dc7c112627eda94dc5"
+    },
+    {
+      "hash": "daf0fa745dddfa02e45b6739ffa2e16f1181114dc9dfb855cd7e25bb2240f85b",
+      "ledger": 6344070,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/daf0fa745dddfa02e45b6739ffa2e16f1181114dc9dfb855cd7e25bb2240f85b"
+    },
+    {
+      "hash": "c12d7363c13fb3d371ca919f270e3483da1613ffea4fcc359928e3eb6b92dfa2",
+      "ledger": 6344071,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c12d7363c13fb3d371ca919f270e3483da1613ffea4fcc359928e3eb6b92dfa2"
+    },
+    {
+      "hash": "97273ba312f092c5918d7c63259b91814a74c8fe5539995125e05d96c5b7a0e2",
+      "ledger": 6344072,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/97273ba312f092c5918d7c63259b91814a74c8fe5539995125e05d96c5b7a0e2"
+    },
+    {
+      "hash": "013e6f4d07297188dc1e16a06d2e4dee450fe5da0ba965bbbb46f65fa39528e7",
+      "ledger": 6344073,
+      "explorer": "https://stellar.expert/explorer/testnet/tx/013e6f4d07297188dc1e16a06d2e4dee450fe5da0ba965bbbb46f65fa39528e7"
+    }
+  ],
+  "checks": [
+    {
+      "name": "active-key-spend",
+      "outcome": "confirmed"
+    },
+    {
+      "name": "retired-key-fresh-auth",
+      "source": "rpc_simulation",
+      "outcome": "rejected",
+      "diagnostic": "HostError: Error(Auth, InvalidAction)",
+      "observedAt": "2026-12-20T05:20:18.455Z"
+    },
+    {
+      "name": "successor-key-spend",
+      "outcome": "confirmed"
+    }
+  ],
+  "limitations": [
+    "Unaudited prototype",
+    "Single ML-DSA-65 parameter set",
+    "Ephemeral test keys; no recoverable wallet",
+    "Contract authorization only; outer envelope uses Ed25519"
+  ],
+  "networkObservation": {
+    "friendbotUrl": "https://friendbot.stellar.org/",
+    "passphrase": "Test SDF Network ; September 2015",
+    "protocolVersion": 30
+  },
+  "feeSource": "GDFMDP4VPLW5EAGC5XYEAFP7XAZVTAAZWKNLPQOIL2XIN2XRA7XOQ73E",
+  "wasmHash": "c380eee2c930e9cb8d07e766bf829aea3eb827b301a47227a596b5380e487b23",
+  "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "account": "CDXPX5SVHYKFNTNQO6IUDA2DWEZINV27W6ONE56VKYUB2PKWYWMI7X3C",
+  "completedAt": "2026-12-20T05:20:21.808Z"
+}
