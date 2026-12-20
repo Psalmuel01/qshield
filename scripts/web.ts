@@ -1,0 +1,74 @@
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {StrKey} from '@stellar/stellar-sdk';
+import {hex} from '../packages/sdk/src/encoding.ts';
+import {verifyEvidence} from '../packages/sdk/src/evidence.ts';
+import {clientForAccount,TESTNET_RELEASE,TESTNET_PREVIOUS_RELEASE} from '../packages/sdk/src/releases.ts';
+import {inspect} from '../packages/sdk/src/scan.ts';
+const port=Number(process.env.PORT??3000);
+const webRoot=process.env.QSHIELD_WEB_ROOT??'apps/web';
+const docs:Record<string,string>={readme:'README.md',security:'docs/SECURITY.md',integration:'docs/INTEGRATION.md',architecture:'docs/ARCHITECTURE.md',benchmarks:'docs/BENCHMARKS.md',status:'STATUS.md',contract:'contracts/qshield-account/src/lib.rs',manifest:'deployments/testnet.json'};
+const page=(path:string)=>['/','/app','/app/inspect','/app/create','/app/manage','/app/account','/app/transition','/app/evidence','/app/account/transition','/app/account/evidence','/docs','/security'].includes(path)||/^\/app\/account\/C[A-Z2-7]{55}(\/(transition|evidence))?$/.test(path);
+async function spendBenchmarks() {
+ const paths=['reports/mldsa44-to-87.json','reports/mldsa87-to-65.json'];
+ const sources=await Promise.allSettled(paths.map(async path=>JSON.parse(await readFile(path,'utf8'))));
+ const observations=new Map<string,{algorithm:string;hash:string;instructions:number;envelopeBytes:number;actualFeeStroops:number}>();
+ for (const source of sources) {
+   if (source.status!=='fulfilled') continue;
+   const report=source.value;
+   if (report.network!=='TESTNET'||report.wasmHash!==TESTNET_RELEASE||!report.completedAt) continue;
+   for (const [index,snapshot] of [[3,report.beforeRotation],[5,report.afterRotation]] as const) {
+     const algorithm=snapshot?.policy?.value?.algorithm;
+     const tx=report.transactions?.[index], resource=report.resourceObservations?.[index];
+     if (!/^ML-DSA-(44|65|87)$/.test(algorithm)||!tx||!resource||!(/^[a-f0-9]{64}$/.test(tx.hash))) continue;
+     const row={algorithm,hash:tx.hash,instructions:Number(resource.instructions),envelopeBytes:Number(resource.envelopeBytes),actualFeeStroops:Number(tx.actualFeeStroops)};
+     if ([row.instructions,row.envelopeBytes,row.actualFeeStroops].every(value=>Number.isSafeInteger(value)&&value>0)) observations.set(algorithm,row);
+   }
+ }
+ return [...observations.values()].sort((a,b)=>a.algorithm.localeCompare(b.algorithm));
+}
+createServer(async(req,res)=>{
+ res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
+ try{
+ const url=new URL(req.url??'/',`http://localhost:${port}`);
+ if(req.method!=='GET'){res.writeHead(405);res.end();return;}
+ if(url.pathname==='/api/evidence/verify'){
+   const report=JSON.parse(await readFile('reports/latest.json','utf8'));
+   const release=JSON.parse(await readFile('deployments/testnet.json','utf8'));
+   const known=[TESTNET_RELEASE,TESTNET_PREVIOUS_RELEASE];
+   if (!known.includes(release.wasmHash) || !known.includes(report.wasmHash)) throw Error('Unrecognized QShield release');
+   const result=await verifyEvidence(report,report.wasmHash);
+   res.setHeader('Content-Type','application/json');
+   res.end(JSON.stringify(result));
+   return;
+ }
+ if(url.pathname==='/api/report'){
+ res.setHeader('Content-Type','application/json');
+ try{const raw=await readFile('reports/latest.json','utf8');const report=JSON.parse(raw);
+ const fingerprint=(s:any)=>{const k=s?.policy?.value?.public_key;if(!k)return null;const bytes=Uint8Array.from(Object.keys(k).sort((a,b)=>Number(a)-Number(b)).map(n=>k[n]));return createHash('sha256').update(bytes).digest('hex');};
+ res.end(JSON.stringify({...report,spendBenchmarks:await spendBenchmarks(),fingerprints:{before:fingerprint(report.beforeRotation),after:fingerprint(report.afterRotation)}}));
+ }catch{res.writeHead(404);res.end(JSON.stringify({error:'No recorded transition report. Run npm run spike to generate Testnet evidence.'}));}return;}
+ if(url.pathname==='/api/inspect'){
+   const address = url.searchParams.get('address') ?? '';
+   res.setHeader('Content-Type','application/json');
+   if (StrKey.isValidContract(address)) {
+     const release = JSON.parse(await readFile('deployments/testnet.json','utf8'));
+     const client = await clientForAccount(address);
+     await client.verifyNetwork();
+     const state = await client.inspect(address,release.feeSource);
+     res.end(JSON.stringify({...state,type:'contract',observedAt:new Date().toISOString(),
+       publicKey:hex(state.publicKey),balance:String(state.balance)}));
+   } else res.end(JSON.stringify(await inspect(address)));
+   return;
+ }
+ if(url.pathname.startsWith('/api/docs/')){const file=docs[url.pathname.slice(10)];if(!file){res.writeHead(404);res.end();return;}res.setHeader('Content-Type','text/plain; charset=utf-8');res.end(await readFile(file));return;}
+ let file:string|undefined,type='text/html; charset=utf-8';
+ if(url.pathname==='/wallet.js'){file='dist/apps/web/wallet.js';type='text/javascript';}
+ else if(['/app.js','/visuals.js','/style.css','/favicon.svg','/social.svg'].includes(url.pathname)){file=webRoot+url.pathname;type=url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('.css')?'text/css':'image/svg+xml';}
+ else if(/^\/assets\/[a-z0-9-]+\.(woff2|txt|svg|webp)$/.test(url.pathname)){file=webRoot+url.pathname;type=url.pathname.endsWith('woff2')?'font/woff2':url.pathname.endsWith('svg')?'image/svg+xml':url.pathname.endsWith('webp')?'image/webp':'text/plain';}
+ else {file=webRoot+'/index.html';if(!page(url.pathname))res.statusCode=404;}
+ res.setHeader('Content-Type',type);res.end(await readFile(file));
+ }catch(error){res.writeHead(400,{'Content-Type':'application/json'});res.end(JSON.stringify({error:error instanceof Error?error.message:'Request failed'}));}
+}).listen(port,process.env.HOST??'127.0.0.1',()=>console.log(`QShield: http://localhost:${port}`));

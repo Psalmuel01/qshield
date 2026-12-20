@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs><radialGradient id="surface" cx=".79" cy=".28" r=".76"><stop stop-color="#203559"/><stop offset="1" stop-color="#080c17"/></radialGradient></defs>
+  <rect width="1200" height="630" fill="url(#surface)"/>
+  <g fill="none" stroke="#a9c6ff" stroke-width="3"><path d="M80 71h22v22H80zM92 83h22v22H92z"/><path d="M92 83h10v10H92z" fill="#a9c6ff"/></g>
+  <g fill="#f1f5ff" font-family="system-ui,sans-serif">
+    <text x="133" y="98" font-size="33" font-weight="500">QShield</text>
+    <text x="78" y="270" font-size="82" font-weight="350" letter-spacing="-4">Post-quantum</text>
+    <text x="78" y="363" font-size="82" font-weight="350" letter-spacing="-4" fill="#a4c3ff">by design.</text>
+    <text x="80" y="495" font-size="29" fill="#a8b8d4">Testnet contract authorization on Stellar</text>
+  </g>
+  <g fill="none" stroke="#92b8ff" transform="translate(920 300) rotate(-20)">
+    <ellipse rx="164" ry="95" opacity=".27"/><ellipse rx="135" ry="76" opacity=".45"/><ellipse rx="98" ry="56" opacity=".65"/>
+    <path d="M-44-44h88v88h-88z" transform="rotate(45)" stroke-width="2"/>
+    <circle cx="-129" cy="-57" r="5" fill="#92b8ff"/>
+  </g>
+</svg>

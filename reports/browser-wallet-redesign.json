@@ -1,0 +1,35 @@
+{
+  "network": "TESTNET",
+  "transport": "Real Stellar RPC and confirmed transactions",
+  "account": "CCQ57TSWORDEFYSZ4DBKWD4IFMHJJROF2Y7HCUWCPAPT7SJL3EK2DNOT",
+  "feeSource": "GAU2OY3DXMZ3QCDKZEFEOQLOINX7JIK5LLWAQCTCQ4JQOUPEDA23KBE4",
+  "wallet": "Test-only outer-envelope signer substituted in the test bundle. Freighter extension approval is not exercised.",
+  "receipts": [
+    {
+      "action": "deployment",
+      "hash": "4731b1c9ed82219ee6d5a99a6470e2fcca42681ef1361a15b6faf72c3b3178ec"
+    },
+    {
+      "action": "deposit",
+      "hash": "173adb9c6f39c4cb22725034abcf23b68f5a5cd685dae6a19cbc2665c1d1f677"
+    },
+    {
+      "action": "spend",
+      "hash": "ce11af51da148830145fe54829c5a234391fe0adcbb77c0b814adef43a36b0b4"
+    },
+    {
+      "action": "rotation",
+      "hash": "f43986c0a21f2d86fee53372ccfe2deaed34ee27b4aa1794e45921c2abe133c5"
+    },
+    {
+      "action": "spend",
+      "hash": "0737b371584ce6215c6e76c1874a07ed3f18c3e260d5a289ec7377ea71fef911"
+    }
+  ],
+  "verified": [
+    "deployed using encrypted backup in a fresh browser context",
+    "retired backup blocked before browser authorization",
+    "successor backup restored and authorized a spend in a fresh browser context",
+    "contract identity unchanged after rotation"
+  ]
+}
