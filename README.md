@@ -1,5 +1,7 @@
 # QShield
 
+[Hosted Stellar Testnet demo](https://qshield-production-53e50a09.up.railway.app) · [Cryptography Lab](https://qshield-production-53e50a09.up.railway.app/app/lab)
+
 A Stellar Testnet transition lab: fund a custom account, spend with ML-DSA, replace its signing key, observe rejection of the retired key, and spend with its successor at the same contract address.
 
 **Testnet prototype. See STATUS.md for the PRD acceptance map.** The web app includes an editorial landing page, responsive workspace, live classic-account inspector, and read-only smart-account, transition and evidence views. The browser and CLI implement encrypted backups and independent operations. The released contract supports ML-DSA-44, ML-DSA-65 and ML-DSA-87. Real Freighter approval verification, hybrid authorization and some acceptance tests remain open. See [STATUS.md](STATUS.md) and [security limits](docs/SECURITY.md).

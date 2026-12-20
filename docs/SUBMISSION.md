@@ -3,7 +3,8 @@
 **Project name** QShield  
 **Network** Stellar Testnet  
 **Source** https://github.com/Psalmuel01/qshield  
-**Hosted frontend** Record the verified deployment URL after public HTTPS checks.
+**Hosted frontend** https://qshield-production-53e50a09.up.railway.app  
+**Release source** https://github.com/Psalmuel01/qshield/tree/release/competitive
 
 ## Project description
 
@@ -26,6 +27,6 @@ The standalone hybrid reference requires Ed25519 and ML-DSA together for every a
 - Hybrid successor spend: https://stellar.expert/explorer/testnet/tx/77b760b60137799af6325541cb3632463ef706e6ab81f0a4ae1b5ddc282b6a3a
 - Dropped-response recovery receipt: https://stellar.expert/explorer/testnet/tx/d261d0b6833648917d80235e77034911b45eefca424b21ce7bc05b6397fd1496
 
-The project is unaudited. Wallet fixture runs use a disposable outer-envelope signer. A real Freighter session requires operator approvals and is reported separately. Testnet history retention and resets can make older receipts unavailable. No submission has been sent.
+The project is unaudited. Wallet fixture runs use a disposable outer-envelope signer. A real Freighter session requires operator approvals and is reported separately. Testnet history retention and resets can make older receipts unavailable. A 28-second silent walkthrough covers the illustrative authorization flow, recorded transition, measurement tabs, hybrid policy diagram and live receipt recheck. It does not show real extension approvals. No submission has been sent.
 
 Event listing: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
