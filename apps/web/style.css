@@ -197,3 +197,22 @@ h1,h2,h3{font-weight:480}
 .skip:not(:focus){width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
 .auth-demo[data-demo-stage="1"] .demo-stage{color:#d1e0ff;border:1px solid #446bac}
 .auth-demo[data-demo-stage="2"] .demo-stage{color:#a9eeff;border:1px solid #487d9f}
+.lab-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.lab-plot select{display:block;width:100%;min-height:44px;margin:.5rem 0 1.2rem;padding:.6rem;border:1px solid var(--control-border);border-radius:6px;background:var(--background);color:var(--foreground);font:inherit}
+.lab-plot-data{display:grid;gap:8px;margin-bottom:1.1rem}
+.lab-bar{display:grid;grid-template-columns:1fr auto;gap:.5rem;padding:.8rem;text-align:left;color:var(--foreground);border:1px solid var(--line);border-radius:8px;background:var(--navy-ink)}
+.lab-bar[aria-pressed=true],.lab-bar:hover{border-color:var(--accent);background:var(--panel-active)}
+.lab-bar meter{grid-column:1/-1;width:100%;height:10px;appearance:none}
+.lab-bar meter::-webkit-meter-bar{border:0;border-radius:2px;background:#23324d}
+.lab-bar meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#527af5,#80b5ff);border-radius:2px}
+.lab-bar meter::-moz-meter-bar{background:#7ba7ff}
+.lab-focus{background:radial-gradient(ellipse at 90% 0,#222f59,transparent 68%),var(--surface)}
+.lab-focus h2{font-size:clamp(2rem,4vw,3.2rem);font-weight:390}.lab-focus>p{margin-block:.65rem;color:var(--muted-foreground)}
+.lab-focus dl{display:flex;gap:20px;flex-wrap:wrap;margin:1.1rem 0}
+.lab-focus dd{margin:0;color:var(--accent)}
+.hybrid-lab{margin-top:18px}.hybrid-lab p{color:var(--muted-foreground);margin:.75rem 0}
+.lab-gate{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:1.15rem 0}
+.lab-gate button{min-height:44px;padding:.65rem;border:1px solid var(--control-border);border-radius:8px;background:var(--navy-ink);color:var(--foreground)}
+.lab-gate button[aria-pressed=true]{border-color:var(--success);color:var(--success)}.lab-gate>span{font-family:var(--mono);color:var(--accent)}
+.lab-gate>strong{padding:.55rem;background:var(--panel-active);border-radius:5px}.hybrid-lab h3{margin-top:1.3rem}
+@media(max-width:740px){.lab-layout{grid-template-columns:minmax(0,1fr)}}

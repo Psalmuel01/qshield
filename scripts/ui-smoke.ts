@@ -25,13 +25,23 @@ try{
 
  for(const width of [1440,768,390,320]){
  await page.setViewportSize({width,height:1000});
- for(const [path,name] of [['/','landing'],['/app','overview'],['/app/inspect','inspect'],['/app/create','create'],['/app/manage','wallet'],[`/app/account/${account}`,'account'],[`/app/account/${account}/transition`,'transition'],[`/app/account/${account}/evidence`,'evidence'],['/docs','docs'],['/security','security']]){
+ for(const [path,name] of [['/','landing'],['/app','overview'],['/app/lab','lab'],['/app/inspect','inspect'],['/app/create','create'],['/app/manage','wallet'],[`/app/account/${account}`,'account'],[`/app/account/${account}/transition`,'transition'],[`/app/account/${account}/evidence`,'evidence'],['/docs','docs'],['/security','security']]){
  await page.goto(base+path);await page.locator('h1').waitFor();await page.waitForLoadState('networkidle');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name} fits ${width}px`);
- if((width===1440||width===768||width===390)&&['landing','transition','overview','inspect'].includes(name))await page.screenshot({path:`output/ui/${name}-${width}.png`,fullPage:true});
+ if((width===1440||width===768||width===390)&&['landing','transition','overview','inspect','lab'].includes(name))await page.screenshot({path:`output/ui/${name}-${width}.png`,fullPage:true});
  }
  }
  await page.setViewportSize({width:390,height:844});
+ await page.goto(base+'/app/lab');
+ await page.locator('[data-lab-plot]').getByRole('button',{name:/Ed25519/}).click();
+ check(await page.locator('[data-lab-focus]').getByRole('heading',{name:'Ed25519'}).isVisible(),'Lab selects the local Ed25519 baseline');
+ await page.getByRole('button',{name:'Confirmed Testnet'}).click();
+ check(await page.locator('[data-lab-plot] meter').count()===5,'Network chart includes three ML-DSA and two hybrid spends');
+ check(!await page.locator('[data-lab-plot]').getByRole('button',{name:/Ed25519/}).count(),'Local classical baseline is excluded from the network chart');
+ await page.getByRole('button',{name:'Ed25519 verified'}).click();
+ check(await page.getByText('Signature missing · policy rejects').isVisible(),'Hybrid illustration rejects a missing signer');
+ await page.getByRole('heading',{name:'Recorded Testnet result'}).waitFor();
+ check(await page.getByRole('link',{name:/Open confirmed hybrid spend/}).isVisible(),'Hybrid evidence links a confirmed spend');
  await page.goto(base+'/app/transition');
  await page.getByRole('button',{name:'Replay recorded rotation'}).click();
  await page.locator('[data-replay-status]').getByText('Successor spend confirmed',{exact:false}).waitFor();
