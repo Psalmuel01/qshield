@@ -56,6 +56,7 @@ function download(serialized:string,name:string) {
 export function mountWallet() {
   const form = $<HTMLFormElement>('wallet-form');
   if (!form) return;
+  const fields=$<HTMLFieldSetElement>('wallet-fields');
   const output=$('wallet-status'), reviewDialog=$<HTMLDialogElement>('wallet-review');
   const password=$<HTMLInputElement>('wallet-password'), nextPassword=$<HTMLInputElement>('wallet-next-password');
   const backup=$<HTMLInputElement>('wallet-backup'), nextBackup=$<HTMLInputElement>('wallet-next-backup');
@@ -199,4 +200,6 @@ export function mountWallet() {
       busy=false;
     }
   });
+  fields.disabled=false;
+  announce('Connect Freighter to get started.');
 }
