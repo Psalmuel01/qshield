@@ -17,7 +17,7 @@ The current Testnet release accepts a single registered key in ML-DSA-44, ML-DSA
 | P0-09 web and release | Partial | Production build and 69 responsive browser checks passed. Deployable Node bundle, Dockerfile, release WASM, deployment manifest, CI and demo outline prepared. A fresh local Git clone installed, built, tested and reproduced the deployed WASM byte for byte. Public repository/hosting, external feedback, demo recording and a real Freighter approval run remain open. |
 | P1-02 encrypted key backup | Verified | Web Crypto AES-GCM/PBKDF2, authenticated parameter set and deployment salt, legacy 65 import, wrong-password and metadata-tampering controls. Browser deployed from an imported backup in a fresh context and spent using the successor backup in another fresh context. |
 | P1-03 parameter comparison | Verified | All three parameter sets have confirmed native spend receipts and local benchmark samples. Reports include Testnet explorer links and downloadable evidence. |
-| P1-01 hybrid | Gated | No hybrid policy is enabled. The real Freighter approval run and remaining mandatory security acceptance checks are still open. |
+| P1-01 hybrid | Verified on Testnet, separate CLI reference | Both keys required for spends and rotation. Both successor proofs checked, with eight negative RPC controls. Browser wallet remains on the existing ML-DSA-only executable. |
 | P1-04 OpenZeppelin adapter | Open | No integration is advertised. |
 
 ## Current release evidence
@@ -38,9 +38,9 @@ The current Testnet release accepts a single registered key in ML-DSA-44, ML-DSA
 | T07–T10 | Real active spend. Empty signature, fee source alone, wrong parameter set, changed amount/recipient, replayed nonce and expiry rejected. SDK tests flat exact invocations. A complete post-signature token/target/context mutation matrix remains open. |
 | T11–T12 | Wrong network, wrong account and stale epoch denied by Testnet RPC. Rust tests extra contexts, approval, wrong asset, wrong sender and zero amount. Testnet rejected unauthorized rotation and native burn. Full nested invocation and delegated allowance coverage remains open. |
 | T13–T17 | Cross-parameter rotations and successor spends confirmed. Wrong/missing/modified proof, wrong epoch, same key and malformed candidate rejected without changing epoch or observed balance. Retired and stale authorization rejected. |
-| T18 | Hybrid is gated and has no acceptance evidence. |
+| T18 | Verified by the separate hybrid Testnet fixture. Both required on spending and rotation. Single-signer, wrong Ed25519, stale signer and invalid successor proof cases rejected. |
 | T19 | Wrong password, altered metadata/parameter and KDF downgrade rejected. Backups restored across fresh browser contexts. |
-| T20–T21 | Recovery tests verify expired hashes clear only when complete RPC history covers the pending window. Unknown outcomes retain the hash and the browser blocks another submission. Missing state and RPC outage fail closed in SDK tests. Real Testnet reset and interrupted-broadcast scenarios remain open. |
+| T20–T21 | Recovery tests verify expired hashes clear only when complete RPC history covers the pending window. Unknown outcomes retain the hash and the browser blocks another submission. Missing state and RPC outage fail closed in SDK tests. A real Testnet acceptance fixture dropped the response after an accepted submission. Recovery confirmed the original journaled hash with exactly one broadcast. A real Testnet reset remains untested. |
 | T22–T23 | Eighteen receipts for three benchmark/matrix runs independently verified. Saved balance and negative simulation observations labeled separately. Isolated local Git clone passed installation, tests, execution of the receipt verifier against Testnet and byte-for-byte WASM reproduction. Public clone and externally hosted review remain open. |
 
 The full adversarial run is in `reports/adversarial-matrix.json`. The separate re-query is in `reports/verification-adversarial-matrix.json`.
@@ -68,3 +68,11 @@ With the production app running, use `npm run test:ui` for the browser smoke sui
 The public site now uses self-hosted Geist and IBM Plex Mono, with a labeled illustrative authorization simulator and a Canvas signal overlay. The dashboard and Transition Lab show recorded Testnet receipts, a replay of confirmed rotation milestones, before/after balance snapshots with an explicit live read, and resource comparisons extracted from confirmed Testnet samples. Wallet activity shows actual confirmation or failure responses from the current session. Contract, SDK and signer behavior were preserved.
 
 Reviewed landing and Transition Lab renders at 1440px and 390px, plus responsive checks at 768px and 320px. The production smoke suite passed 77 checks and the contrast script passed 18 designated pairs. The separate browser Testnet regression confirmed five transactions after the redesign using a disposable outer-envelope signer. Its results are in `reports/browser-wallet-redesign.json`.
+
+## Competitive release verification
+
+- The public repository baseline CI run [50595332659](https://github.com/Psalmuel01/qshield/actions/runs/50595332659) passed before the release changes.
+- The separate hybrid executable was deployed on Stellar Testnet. See `deployments/testnet-hybrid.json` and `reports/hybrid-testnet.json`.
+- `reports/release-acceptance.json` records one-broadcast recovery of transaction `d261d0b6833648917d80235e77034911b45eefca424b21ce7bc05b6397fd1496` at ledger 6345534.
+- The production wallet identifies extension approvals, validates the Testnet network and times out before submission if no signed envelope is returned. A real extension session still requires manual approvals. The procedure is in `docs/FREIGHTER.md`.
+- The Cryptography Lab compares archived local timings and raw signature sizes with separate confirmed Testnet spend observations, and labels its hybrid decision diagram illustrative.
