@@ -1,0 +1,47 @@
+{
+  "name": "qshield",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "spike": "tsx scripts/spike.ts",
+    "test": "node --import tsx --test packages/sdk/src/*.test.ts",
+    "build:contract": "stellar contract build --manifest-path contracts/qshield-account/Cargo.toml",
+    "inspect": "tsx scripts/inspect.ts",
+    "dev": "tsx scripts/web.ts",
+    "start": "tsx scripts/web.ts",
+    "build": "node --import tsx scripts/build.ts",
+    "start:production": "QSHIELD_WEB_ROOT=dist/apps/web node dist/server.mjs",
+    "test:ui": "node --import tsx scripts/ui-smoke.ts",
+    "lint": "node --check apps/web/app.js && tsc --noEmit",
+    "test:contrast": "node --import tsx scripts/contrast.ts",
+    "account": "node --import tsx scripts/account.ts",
+    "verify:evidence": "node --import tsx scripts/verify-evidence.ts",
+    "predev": "npm run build",
+    "bench": "node --import tsx scripts/bench.ts",
+    "test:ui:wallet": "node --import tsx scripts/ui-wallet-test.ts"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.2.7",
+    "@noble/post-quantum": "0.5.4",
+    "@stellar/freighter-api": "4.1.0",
+    "@stellar/stellar-sdk": "17.5.0",
+    "lucide-static": "0.468.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.58.2",
+    "@types/node": "22.19.3",
+    "esbuild": "0.27.7",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "overrides": {
+    "@stellar/freighter-api": {
+      "semver": "7.8.6"
+    }
+  }
+}
