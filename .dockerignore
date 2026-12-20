@@ -1,0 +1,9 @@
+.git
+.tools
+node_modules
+dist
+contracts/target
+output
+.env*
+*.key
+.secret*
