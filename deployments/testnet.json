@@ -1,64 +1,76 @@
 {
   "network": "TESTNET",
-  "networkObservation": {
-    "friendbotUrl": "https://friendbot.stellar.org/",
-    "passphrase": "Test SDF Network ; September 2015",
-    "protocolVersion": 30
-  },
-  "account": "CBJIBTOCVA3RHVBK5DWOSYQAFUHQM5QTZE3Z3XASIR7SSC6QBKWNBCKY",
   "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "account": "CBQR2ISSQWTTL4MPCFUFGSI5SWCUKVNUMB5P3CKTA43FMSTDJBLHNBST",
+  "feeSource": "GARJ4RD4354E2QIKWGWZIFVOJHR7VR6WTKVVKI55Y2K4PLQ4HANQRIZH",
   "wasmHash": "694bf61f48722e7854d0209316ffe0d1207a198232e3a93b96d5b294b576ea86",
-  "feeSource": "GBEF5NHJLCYFPXTANSTPBI63SI5H63PUMXOD3IR5G4LNGHULLQCQ6WM4",
-  "completedAt": "2026-12-20T06:27:53.724Z",
+  "completedAt": "2027-01-01T17:06:34.735Z",
   "transactions": [
     {
       "name": "Upload contract",
-      "hash": "881422a8826d50119292acbeb14d61070b3187e9c10e25643bead25518bf4fb2",
-      "ledger": 6344874,
-      "actualFeeStroops": "25977",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/881422a8826d50119292acbeb14d61070b3187e9c10e25643bead25518bf4fb2"
+      "hash": "c61cd2a86958b187939fff2f5b21413c8f251ce464c993bbfa2e4daee7ac4b70",
+      "ledger": 6559894,
+      "actualFeeStroops": "21333",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c61cd2a86958b187939fff2f5b21413c8f251ce464c993bbfa2e4daee7ac4b70"
     },
     {
       "name": "Deploy account",
-      "hash": "c351cbdb77014feb7db872494515f3489720fb65c62859c2e32d6d18032a6f3b",
-      "ledger": 6344875,
-      "actualFeeStroops": "1109467",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/c351cbdb77014feb7db872494515f3489720fb65c62859c2e32d6d18032a6f3b"
+      "hash": "01d93b1cf66dd056b9ce92ed92d79fe63de166dbffbdcc133dd7788e67275aa4",
+      "ledger": 6559895,
+      "actualFeeStroops": "381649",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/01d93b1cf66dd056b9ce92ed92d79fe63de166dbffbdcc133dd7788e67275aa4"
     },
     {
       "name": "Deposit test XLM",
-      "hash": "d875bb58e0f11256cf40fa9bd18898f63209fe05621c153fbc8906e348ff03a4",
-      "ledger": 6344877,
-      "actualFeeStroops": "681630",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/d875bb58e0f11256cf40fa9bd18898f63209fe05621c153fbc8906e348ff03a4"
+      "hash": "8110378087798c547a5dac878612d221e076476ccd122ec53da512681369ac05",
+      "ledger": 6559897,
+      "actualFeeStroops": "230269",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/8110378087798c547a5dac878612d221e076476ccd122ec53da512681369ac05"
     },
     {
       "name": "Active-key spend",
-      "hash": "3395a0222176867766b7ebefdbb05024ee1fc82322c232d2c420ca9fa5f131ca",
-      "ledger": 6344879,
-      "actualFeeStroops": "15546",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/3395a0222176867766b7ebefdbb05024ee1fc82322c232d2c420ca9fa5f131ca"
+      "hash": "b9666b0ec6c14e5c47b70f2ccb0c11803dbac8ea490385152d10c5cf0027dfdc",
+      "ledger": 6559898,
+      "actualFeeStroops": "15445",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/b9666b0ec6c14e5c47b70f2ccb0c11803dbac8ea490385152d10c5cf0027dfdc"
     },
     {
       "name": "Rotate signing key",
-      "hash": "aa464af67052aceeaedf3b905aa1f98284725782b6e1d649ae7ae5e110aa3fcc",
-      "ledger": 6344881,
-      "actualFeeStroops": "945357",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/aa464af67052aceeaedf3b905aa1f98284725782b6e1d649ae7ae5e110aa3fcc"
+      "hash": "6c02c221d68efacba40ce1fd14d56929107424a7e84ac78906b118140049b03c",
+      "ledger": 6559901,
+      "actualFeeStroops": "343472",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6c02c221d68efacba40ce1fd14d56929107424a7e84ac78906b118140049b03c"
     },
     {
       "name": "Successor-key spend",
-      "hash": "d31bbdece325ce115ce35b6ecf2f0386822bdf817700e957c083344ef0bd21df",
-      "ledger": 6344883,
-      "actualFeeStroops": "21194",
-      "explorer": "https://stellar.expert/explorer/testnet/tx/d31bbdece325ce115ce35b6ecf2f0386822bdf817700e957c083344ef0bd21df"
+      "hash": "ae897ea5fa1e27022ca190aed448dfa210f3b6769c04c2f24d3e9a095b2711f1",
+      "ledger": 6559904,
+      "actualFeeStroops": "21093",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ae897ea5fa1e27022ca190aed448dfa210f3b6769c04c2f24d3e9a095b2711f1"
     }
   ],
-  "sourceCommit": null,
+  "schemaVersion": 1,
+  "policy": "Single ML-DSA signer",
+  "sourceCommit": "7be528e98beb964c886e2c692d9f852ed37ab666",
+  "artifact": "deployments/qshield_account.wasm",
+  "report": "reports/latest.json",
+  "receiptVerification": "reports/verification-release-standard.json",
+  "verifiedAt": "2027-01-01T17:23:24.651Z",
+  "releaseCompiler": "rustc 1.91.0-nightly (af00ff2ce 2025-09-04)",
+  "stellarCli": "30.1.0",
   "algorithms": [
     "ML-DSA-44",
     "ML-DSA-65",
     "ML-DSA-87"
   ],
-  "previousWasmHash": "e58217da163ab7a8d0e7d598d29d6128ff3a1c7a4831a4f9b50966ca31b2e44a"
+  "additionalEvidence": [
+    {
+      "name": "interrupted-broadcast-recovery",
+      "source": "ledger",
+      "outcome": "confirmed",
+      "hash": "c0d5a561b9a20955ec86d0f6433ede069ae1d847ba0279bb483ca5987c661e02",
+      "ledger": 6559906,
+      "broadcasts": 1
+    }
+  ]
 }

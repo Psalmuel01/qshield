@@ -1,50 +1,32 @@
-# Observed measurements
+# Measured signing and Testnet costs
 
-Single enhanced Testnet run, SDK 30.1.0 / CLI 30.1.0 / Node 22.22.0. These are samples, not comparative benchmarks.
+Local measurements and on-chain observations answer different questions. The classical reference is isolated locally. QShield never configures an Ed25519-only smart-account policy.
 
-Optimized WASM: 7,541 bytes. ML-DSA-65 public key: 1,952 bytes; signature: 3,309 bytes.
+## Local signing and verification
 
-| Operation | Simulated minimum resource fee (stroops) | Envelope bytes before outer signature |
-|---|---:|---:|
-| Upload | 25789 | 7720 |
-| Deploy | 1780726 | 4464 |
-| Deposit | 785234 | 660 |
-| Spend active | 23003 | 4224 |
-| Rotate | 46902 | 14392 |
-| Spend successor | 23003 | 4224 |
+[Benchmark data](../reports/benchmark.json) records 17 measured iterations per scheme after three warmups using Node 22.22.0 on macOS arm64. The ML-DSA measurements use the pinned `@noble/post-quantum` implementation. The Ed25519 reference uses Stellar SDK `Keypair` methods. See the [benchmark runner](../scripts/bench.ts). Reported values are medians from this recorded machine and run.
 
-Source: `reports/latest.json`. Resource fee is an RPC estimate, not actual total fee charged. Envelope sizes were measured before outer-envelope signing. CPU and memory, local signing latency, repeated samples and 44/65 comparison remain unmeasured. No throughput claim.
-
-## Hardened contract run
-
-| Operation | Declared instructions | Write bytes | Unsigned envelope bytes | Charged stroops |
+| Scheme | Public key bytes | Signature bytes | Sign ms | Verify ms |
 |---|---:|---:|---:|---:|
-| Upload contract | 8031885 | 0 | 8080 | 20973 |
-| Deploy account | 4118442 | 2188 | 11104 | 1564636 |
-| Deposit test XLM | 242286 | 368 | 660 | 680977 |
-| Active-key spend | 3673028 | 440 | 4224 | 17803 |
-| Rotate signing key | 7420954 | 2260 | 14392 | 39533 |
-| Successor-key spend | 3673028 | 440 | 4224 | 17803 |
+| Ed25519 (local baseline) | 32 | 64 | 0.46 | 1.23 |
+| ML-DSA-44 | 1,312 | 2,420 | 11.27 | 2.83 |
+| ML-DSA-65 | 1,952 | 3,309 | 21.68 | 4.40 |
+| ML-DSA-87 | 2,592 | 4,627 | 22.64 | 6.96 |
 
-Independent local timing samples for ML-DSA-44, 65 and 87 are in `reports/benchmark.json`. The command discards three warm-up iterations and records 17 samples per parameter set. Instruction limits describe the reserved envelope budget. The RPC response did not report host memory.
+## Confirmed Stellar Testnet samples
 
-| Local parameter set | Public key bytes | Signature bytes | Median sign ms | Median verify ms |
-|---|---:|---:|---:|---:|
-| ML-DSA-44 | 1312 | 2420 | 6.27 | 1.96 |
-| ML-DSA-65 | 1952 | 3309 | 9.00 | 2.69 |
-| ML-DSA-87 | 2592 | 4627 | 11.30 | 4.22 |
+The spend comparisons use 10,000 stroops of native XLM on Testnet. The ML-DSA-65 row is from the dated [87 → 65 run](../reports/mldsa87-to-65.json). Other rows are from the [current standard](../reports/latest.json) and [current hybrid](../reports/hybrid-testnet.json) runs. Rotation includes proof of possession and current-policy authorization.
 
-Node 22 on macOS arm64. These timings do not measure the on-chain feasibility of 44 or 87.
+| Policy and operation | Reserved instructions | Disk read bytes | Write bytes | Unsigned envelope bytes | Charged stroops |
+|---|---:|---:|---:|---:|---:|
+| ML-DSA-44 spend | 2,629,238 | 144 | 440 | 3,332 | 15,445 |
+| ML-DSA-65 spend | 3,686,415 | 144 | 440 | 4,224 | 17,807 |
+| ML-DSA-87 spend | 5,412,203 | 144 | 440 | 5,540 | 21,093 |
+| ML-DSA-44 → 87 rotation | 8,334,250 | 0 | 2,900 | 17,412 | 343,472 |
+| Ed25519 AND ML-DSA-44 spend | 3,412,604 | 144 | 440 | 3,424 | 15,881 |
+| Ed25519 AND ML-DSA-87 spend | 6,195,570 | 144 | 440 | 5,632 | 21,528 |
+| Hybrid 44 → 87 rotation | 9,916,855 | 0 | 2,964 | 17,728 | 343,856 |
 
-## Multi-parameter Testnet runs
+Instruction and I/O limits are declared in the assembled envelope. The byte count excludes the outer signature. Fees come from the confirmed transaction result. Resource limits depend on the operation and footprint, and fees depend on ledger conditions. Each row is a single confirmed observation. A three-run network median, host memory usage and consensus throughput are outside the measurements available here.
 
-| Account transition | Operation | Instructions reserved | Unsigned envelope bytes | Charged stroops |
-|---|---|---:|---:|---:|
-| 44 → 87 | Active-key spend | 2629238 | 3332 | 15546 |
-| 44 → 87 | Rotate signing key | 8334250 | 17412 | 945357 |
-| 44 → 87 | Successor-key spend | 5412203 | 5540 | 21194 |
-| 87 → 65 | Active-key spend | 5412203 | 5540 | 21194 |
-| 87 → 65 | Rotate signing key | 9172863 | 15708 | 42926 |
-| 87 → 65 | Successor-key spend | 3686415 | 4224 | 17807 |
-
-Single observed transaction per path. Charged fees vary with footprint and ledger conditions. Instructions are declared limits, and unsigned envelope size excludes the outer signature.
+Run `npm run bench` to recreate local samples. Follow the [integration guide](INTEGRATION.md) for on-chain samples. [Cryptography Lab](https://qshield-beta.vercel.app/app/lab) displays separate local and Testnet series.

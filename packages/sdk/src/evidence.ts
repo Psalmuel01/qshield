@@ -3,10 +3,11 @@ import {NETWORK,hex} from './encoding.ts';
 import {QShieldClient,TESTNET_RPC,NATIVE_ASSET} from './client.ts';
 
 type Snapshot = {policy:{value:{epoch:number;asset:string;public_key:Record<string,number>;ed_public_key?:Record<string,number>}};balance:{value:string}};
+type Check = {name:string;source?:string;hash?:string;ledger?:number};
 type Manifest = {schemaVersion:number; network:string; account:string; asset?:string; wasmHash:string; feeSource:string;
   policy?:'Ed25519 AND ML-DSA';
   beforeRotation?:Snapshot; afterRotation?:Snapshot;
-  transactions:{name?:string;hash:string;ledger:number;actualFeeStroops?:string;feeStroops?:string}[];checks?:{name:string;source?:string}[]};
+  transactions:{name?:string;hash:string;ledger:number;actualFeeStroops?:string;feeStroops?:string}[];checks?:Check[]};
 
 function matchesKey(value: unknown, snapshot?: Snapshot) {
   if (!snapshot) return true;
@@ -60,6 +61,27 @@ function matchesOperation(tx: Transaction, index: number, report: Manifest, retu
     : from===report.account && to===report.feeSource);
 }
 
+function matchesAdditionalOperation(tx:Transaction,check:Check,report:Manifest) {
+  const envelope=tx.toEnvelope();
+  if (envelope.type!=='envelopeTypeTx'||envelope.v1.tx.operations.length!==1) return false;
+  const {body}=envelope.v1.tx.operations[0];
+  if (check.name==='Explicit trusted WASM restoration') {
+    const {ext}=envelope.v1.tx;
+    if (body.type!=='restoreFootprint'||ext.type!=='sorobanData') return false;
+    const {readOnly,readWrite}=ext.sorobanData.resources.footprint;
+    const [code]=readWrite;
+    return !readOnly.length&&readWrite.length===1&&code.type==='contractCode'&&hex(code.contractCode.hash.toBytes())===report.wasmHash;
+  }
+  if(check.name==='fixture-classic-owner-allowance') {
+    if(body.type!=='invokeHostFunction'||body.invokeHostFunctionOp.hostFunction.type!=='hostFunctionTypeInvokeContract') return false;
+    const call=body.invokeHostFunctionOp.hostFunction.invokeContract;
+    const [owner,delegate,amount]=call.args.map(scValToNative);
+    return Address.fromScAddress(call.contractAddress).toString()===NATIVE_ASSET&&call.functionName.toString()==='approve'&&
+      call.args.length===4&&owner===report.feeSource&&delegate===report.account&&BigInt(amount)===10000n;
+  }
+  return check.name==='interrupted-broadcast-recovery'&&matchesOperation(tx,5,report,undefined);
+}
+
 /** Rechecks historical receipts separately from current state. RPC observations are not consensus proofs. */
 export async function verifyEvidence(report: Manifest, trustedWasmHash: string, server=new rpc.Server(TESTNET_RPC)) {
   if (report.schemaVersion!==1 || report.network!=='TESTNET' || report.wasmHash!==trustedWasmHash ||
@@ -82,6 +104,18 @@ export async function verifyEvidence(report: Manifest, trustedWasmHash: string, 
       (expectedFee===undefined || String(receipt.resultXdr.feeCharged)===expectedFee);
     receipts.push({...evidence,verification:matches && receipt.status==='SUCCESS' && receipt.ledger===evidence.ledger?'verified':'mismatch'});
   }
+  const supplementalReceipts=[];
+  for (const check of report.checks??[]) {
+    if (check.source!=='ledger'||!check.hash||check.ledger===undefined) continue;
+    const receipt=await client.status(check.hash);
+    let verification='unavailable';
+    if (receipt.status!=='NOT_FOUND') {
+      const tx=TransactionBuilder.fromXDR(receipt.envelopeXdr,NETWORK);
+      verification=receipt.status==='SUCCESS'&&tx instanceof Transaction&&hex(tx.hash())===check.hash&&
+        tx.source===report.feeSource&&receipt.ledger===check.ledger&&matchesAdditionalOperation(tx,check,report)?'verified':'mismatch';
+    }
+    supplementalReceipts.push({name:check.name,hash:check.hash,ledger:check.ledger,verification});
+  }
   let currentState;
   try {
     const state=await client.inspect(report.account,report.feeSource);
@@ -101,7 +135,7 @@ export async function verifyEvidence(report: Manifest, trustedWasmHash: string, 
     matches:before.balance.value===after.balance.value,
     verification:'saved_observation',
   } : undefined;
-  return {savedBalanceContinuity,network:'TESTNET',verifiedAt:new Date().toISOString(),account:report.account,receipts,currentState,
+  return {savedBalanceContinuity,network:'TESTNET',verifiedAt:new Date().toISOString(),account:report.account,receipts,supplementalReceipts,currentState,
     historicalChecks:(report.checks??[]).filter(check=>check.source?.startsWith('rpc_')||check.source==='enforced_rpc_simulation').map(check=>({
       name:check.name,verification:'saved_observation',
     }))};

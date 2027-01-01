@@ -1,0 +1,170 @@
+{
+  "savedBalanceContinuity": {
+    "before": "9990000",
+    "after": "9990000",
+    "matches": true,
+    "verification": "saved_observation"
+  },
+  "network": "TESTNET",
+  "verifiedAt": "2027-01-01T17:23:29.162Z",
+  "account": "CDKTNPZJLZ4LYUHEDRX34RWBPCYTAPDBVVOULLAKFW7R3OHFQVIE36OK",
+  "receipts": [
+    {
+      "name": "Upload hybrid WASM",
+      "hash": "6f83a4a99b0e3cb3b6f532c990b89772959c673847a42bd313910020904cd39b",
+      "ledger": 6559992,
+      "feeStroops": "22145",
+      "resources": {
+        "instructions": 8451658,
+        "diskReadBytes": 0,
+        "writeBytes": 0,
+        "envelopeBytes": 8560
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6f83a4a99b0e3cb3b6f532c990b89772959c673847a42bd313910020904cd39b",
+      "verification": "verified"
+    },
+    {
+      "name": "Deploy hybrid account",
+      "hash": "affa3bd9f0a0e2c02112485d331b649f7467bf63cbdc8e15a921bce781481d77",
+      "ledger": 6559993,
+      "feeStroops": "396462",
+      "resources": {
+        "instructions": 3777174,
+        "diskReadBytes": 0,
+        "writeBytes": 1612,
+        "envelopeBytes": 8264
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/affa3bd9f0a0e2c02112485d331b649f7467bf63cbdc8e15a921bce781481d77",
+      "verification": "verified"
+    },
+    {
+      "name": "Deposit",
+      "hash": "bd630234715169c09dd86e233b4ed104d738ab065daf31fb9bc47c5374f7084d",
+      "ledger": 6559994,
+      "feeStroops": "229803",
+      "resources": {
+        "instructions": 242286,
+        "diskReadBytes": 144,
+        "writeBytes": 368,
+        "envelopeBytes": 660
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/bd630234715169c09dd86e233b4ed104d738ab065daf31fb9bc47c5374f7084d",
+      "verification": "verified"
+    },
+    {
+      "name": "Spend with both signatures",
+      "hash": "2f61d4b0778bd69eddb36288933e1bb0febf15f2dae3af50e0e680767b7f57ed",
+      "ledger": 6559996,
+      "feeStroops": "15881",
+      "resources": {
+        "instructions": 3412604,
+        "diskReadBytes": 144,
+        "writeBytes": 440,
+        "envelopeBytes": 3424
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/2f61d4b0778bd69eddb36288933e1bb0febf15f2dae3af50e0e680767b7f57ed",
+      "verification": "verified"
+    },
+    {
+      "name": "Rotate both signers",
+      "hash": "5d83563a919665f8ccb80b8b01543b129249ca541855250de1fd9d5a63e930de",
+      "ledger": 6559998,
+      "feeStroops": "343856",
+      "resources": {
+        "instructions": 9916855,
+        "diskReadBytes": 0,
+        "writeBytes": 2964,
+        "envelopeBytes": 17728
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/5d83563a919665f8ccb80b8b01543b129249ca541855250de1fd9d5a63e930de",
+      "verification": "verified"
+    },
+    {
+      "name": "Spend with both successors",
+      "hash": "ca220cad1a921cbb33b021836ca3cfe1cfa5029acd79942d04c374487d667a5b",
+      "ledger": 6560000,
+      "feeStroops": "21528",
+      "resources": {
+        "instructions": 6195570,
+        "diskReadBytes": 144,
+        "writeBytes": 440,
+        "envelopeBytes": 5632
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ca220cad1a921cbb33b021836ca3cfe1cfa5029acd79942d04c374487d667a5b",
+      "verification": "verified"
+    }
+  ],
+  "supplementalReceipts": [
+    {
+      "name": "Explicit trusted WASM restoration",
+      "hash": "6a7d838bebd578ed76549879b6a0a7b280ddfa52aad16f4ac0caf900e7a9ef15",
+      "ledger": 6559991,
+      "verification": "verified"
+    }
+  ],
+  "currentState": {
+    "verification": "observed",
+    "algorithm": "ML-DSA-87",
+    "epoch": 1,
+    "balanceStroops": "9980000",
+    "observedLedger": 6560109
+  },
+  "historicalChecks": [
+    {
+      "name": "Archived executable stopped upload before approval or journaling",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Ed25519 only cannot spend",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "ML-DSA only cannot spend",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Wrong Ed25519 key cannot spend",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Wrong ML-DSA key cannot spend",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Rejected spending leaves state unchanged",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "ML-DSA only cannot rotate",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Ed25519 only cannot rotate",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Invalid successor Ed25519 proof",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Missing successor ML-DSA proof",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Rejected rotations leave state unchanged",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Retired Ed25519 with current ML-DSA",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Retired ML-DSA with current Ed25519",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "Rejected retired hybrid keys leave state unchanged",
+      "verification": "saved_observation"
+    }
+  ]
+}

@@ -1,83 +1,114 @@
 {
   "network": "TESTNET",
-  "policy": "Ed25519 AND ML-DSA",
+  "asset": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "account": "CDKTNPZJLZ4LYUHEDRX34RWBPCYTAPDBVVOULLAKFW7R3OHFQVIE36OK",
+  "feeSource": "GD5XV77MQ6BF37GP6OYU57GAONIWP5ZD4OOOYT6DLV5WYB6WZNCTRTKA",
   "wasmHash": "73b4ec7dfd46cbcc206127925f80215d1189ff2d364170d62306946adee9f6b7",
-  "account": "CDEGEN6CM64KCOJ7VRA3LT25PYND7UFSRNDFQEJKGUZ5AEBVBNALS7WW",
-  "feeSource": "GC4UCEJC7CFFQE2ISNCYJKOE4IIZX7G3YX2LM2DW5R244KDPYA33S34J",
+  "completedAt": "2027-01-01T17:14:24.469Z",
   "transactions": [
     {
       "name": "Upload hybrid WASM",
-      "hash": "e3dbe6f8012b541eab7ca40ae4662d9070f58202fc844ab5ada9d989430e197e",
-      "ledger": 6345488,
-      "feeStroops": "40517346",
+      "hash": "6f83a4a99b0e3cb3b6f532c990b89772959c673847a42bd313910020904cd39b",
+      "ledger": 6559992,
+      "feeStroops": "22145",
       "resources": {
-        "instructions": 8154818,
+        "instructions": 8451658,
         "diskReadBytes": 0,
-        "writeBytes": 8484,
+        "writeBytes": 0,
         "envelopeBytes": 8560
-      }
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6f83a4a99b0e3cb3b6f532c990b89772959c673847a42bd313910020904cd39b"
     },
     {
       "name": "Deploy hybrid account",
-      "hash": "4de2f89181eafc3645a97ae99f588baa87558efed68ce4d380dbb2e5596b7230",
-      "ledger": 6345489,
-      "feeStroops": "1156565",
+      "hash": "affa3bd9f0a0e2c02112485d331b649f7467bf63cbdc8e15a921bce781481d77",
+      "ledger": 6559993,
+      "feeStroops": "396462",
       "resources": {
         "instructions": 3777174,
         "diskReadBytes": 0,
         "writeBytes": 1612,
         "envelopeBytes": 8264
-      }
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/affa3bd9f0a0e2c02112485d331b649f7467bf63cbdc8e15a921bce781481d77"
     },
     {
       "name": "Deposit",
-      "hash": "7abb51caf598cc80c7f1a6f5708f588cb427b59fd1241291404a8717a5e56753",
-      "ledger": 6345491,
-      "feeStroops": "682470",
+      "hash": "bd630234715169c09dd86e233b4ed104d738ab065daf31fb9bc47c5374f7084d",
+      "ledger": 6559994,
+      "feeStroops": "229803",
       "resources": {
         "instructions": 242286,
         "diskReadBytes": 144,
         "writeBytes": 368,
         "envelopeBytes": 660
-      }
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/bd630234715169c09dd86e233b4ed104d738ab065daf31fb9bc47c5374f7084d"
     },
     {
       "name": "Spend with both signatures",
-      "hash": "833b5d0e10ea81230105b31446273a50962ae3e4f27baddff03cf114be697c00",
-      "ledger": 6345493,
-      "feeStroops": "15982",
+      "hash": "2f61d4b0778bd69eddb36288933e1bb0febf15f2dae3af50e0e680767b7f57ed",
+      "ledger": 6559996,
+      "feeStroops": "15881",
       "resources": {
         "instructions": 3412604,
         "diskReadBytes": 144,
         "writeBytes": 440,
         "envelopeBytes": 3424
-      }
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/2f61d4b0778bd69eddb36288933e1bb0febf15f2dae3af50e0e680767b7f57ed"
     },
     {
       "name": "Rotate both signers",
-      "hash": "d92d71c7db3075ee3e26976d99965ea2e7760df6235c4f4d1b188c359a75e191",
-      "ledger": 6345495,
-      "feeStroops": "947481",
+      "hash": "5d83563a919665f8ccb80b8b01543b129249ca541855250de1fd9d5a63e930de",
+      "ledger": 6559998,
+      "feeStroops": "343856",
       "resources": {
         "instructions": 9916855,
         "diskReadBytes": 0,
         "writeBytes": 2964,
         "envelopeBytes": 17728
-      }
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/5d83563a919665f8ccb80b8b01543b129249ca541855250de1fd9d5a63e930de"
     },
     {
       "name": "Spend with both successors",
-      "hash": "77b760b60137799af6325541cb3632463ef706e6ab81f0a4ae1b5ddc282b6a3a",
-      "ledger": 6345497,
-      "feeStroops": "21629",
+      "hash": "ca220cad1a921cbb33b021836ca3cfe1cfa5029acd79942d04c374487d667a5b",
+      "ledger": 6560000,
+      "feeStroops": "21528",
       "resources": {
         "instructions": 6195570,
         "diskReadBytes": 144,
         "writeBytes": 440,
         "envelopeBytes": 5632
-      }
+      },
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ca220cad1a921cbb33b021836ca3cfe1cfa5029acd79942d04c374487d667a5b"
     }
   ],
-  "completedAt": "2026-12-20T07:19:03.218Z",
-  "artifact": "deployments/qshield_hybrid_account.wasm"
+  "schemaVersion": 1,
+  "policy": "Ed25519 AND ML-DSA",
+  "sourceCommit": "7be528e98beb964c886e2c692d9f852ed37ab666",
+  "artifact": "deployments/qshield_hybrid_account.wasm",
+  "report": "reports/hybrid-testnet.json",
+  "receiptVerification": "reports/verification-release-hybrid.json",
+  "verifiedAt": "2027-01-01T17:23:29.162Z",
+  "releaseCompiler": "rustc 1.91.0-nightly (af00ff2ce 2025-09-04)",
+  "stellarCli": "30.1.0",
+  "algorithms": [
+    "ML-DSA-44",
+    "ML-DSA-65",
+    "ML-DSA-87"
+  ],
+  "additionalEvidence": [
+    {
+      "name": "Explicit trusted WASM restoration",
+      "source": "ledger",
+      "result": "confirmed",
+      "hash": "6a7d838bebd578ed76549879b6a0a7b280ddfa52aad16f4ac0caf900e7a9ef15",
+      "ledger": 6559991,
+      "liveUntilLedger": 6680950,
+      "wasmHash": "73b4ec7dfd46cbcc206127925f80215d1189ff2d364170d62306946adee9f6b7",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6a7d838bebd578ed76549879b6a0a7b280ddfa52aad16f4ac0caf900e7a9ef15"
+    }
+  ]
 }

@@ -1,10 +1,5 @@
-# QShield demonstration
+# Demo
 
-1. Open the landing page and point to the recorded account continuity comparison.
-2. In Inspect, enter the contract address from the Testnet deployment manifest. Show live verified WASM, ML-DSA policy epoch and balance.
-3. Open Transition Lab. Compare the before and after fingerprints and the unchanged balance around rotation.
-4. Open the rotation receipt and successor spend receipt. Identify the retired-key result as RPC simulation.
-5. Download the JSON report and run the receipt verifier with the trusted WASM hash.
-6. In the browser wallet, connect a disposable funded Testnet Freighter account, generate and preserve a backup, deploy, deposit a small amount, spend, and rotate to a separately preserved successor backup. Capture this segment only after a real extension session has been verified.
+Use the [judge walkthrough and 2:25 script](SUBMISSION.md). The [narrated demo](https://www.youtube.com/watch?v=wPDmWEnJtg8) shows the dated [hackathon rehearsal](../reports/archive/2027-01-01-hackathon.json). The [live app](https://qshield-beta.vercel.app) defaults to the latest audited rehearsal and retains the earlier [account-specific evidence page](https://qshield-beta.vercel.app/app/account/CBWGPFXXI2LXQJYVZDH4SUDZSZZL6544ZHACF7QRDXZBFZUDTE3WDOJN/evidence).
 
-Use the actual receipt URLs and keep the network and contract-level scope visible. A 28-second silent browser recording is included in the release packet. The [hosted demo](https://qshield-beta.vercel.app) shows the latest verified Testnet rehearsal. The recording does not depict real Freighter approvals.
+For a new recording with installed Freighter, use the [approval walkthrough](FREIGHTER.md). Record the public intents and receipt links. Pause before entering passwords, selecting backups or opening extension recovery material. Distinguish the retired-key RPC simulation from the confirmed successor spend.

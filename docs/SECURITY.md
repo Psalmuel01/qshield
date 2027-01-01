@@ -1,6 +1,6 @@
 # Security and implementation limits
 
-Testnet engineering prototype. No independent audit; do not use for custody.
+Unaudited Testnet engineering prototype for disposable test funds.
 
 The contract stores one ML-DSA public key, epoch and allowed asset address atomically in its constructor. Its custom authorization accepts exactly one contract context: a positive direct token transfer from this account, or this account's rotation method. Other context variants fail closed. There is no upgrade, recovery, generic execution or deployer privilege. Rotation requires current-account authorization and a separate candidate signature before changing state. Epoch overflow and identical replacement keys are rejected.
 
@@ -21,8 +21,14 @@ Backup v2 uses Web Crypto AES-256-GCM and PBKDF2-SHA256 with 600,000 iterations,
 
 Signed ML-DSA authorization uses a validated invocation and a bounded ledger expiry. The wallet signs an outer envelope with a 120-second time bound. The SDK checks the returned transaction hash and signature and records the hash before network submission. Re-query an unknown outcome and compare the latest account state before attempting a replacement.
 
+## Operational recovery
+
+QShield stops before approval when simulation identifies archived state. It checks both explicit restore preambles and the archived-entry list in Soroban transaction data. The SDK's separate `restoreWasm` operation uses a read-write footprint containing **only** the trusted code hash. It validates that footprint after simulation and requires the normal review, fee-source signature and transaction journal. The browser has no automatic restore or redeploy action. [Stellar state archival](https://developers.stellar.org/docs/learn/fundamentals/contract-development/storage/state-archival)
+
+The hybrid audit observed an archived WASM hash on real Testnet, stopped the upload, then confirmed an [explicit restoration](https://stellar.expert/explorer/testnet/tx/6a7d838bebd578ed76549879b6a0a7b280ddfa52aad16f4ac0caf900e7a9ef15). It re-read the original code hash and its new live-until ledger before deploying a fresh account. The standard contract’s `touch_ttl` was exercised with local host test utilities and retained the policy. An archived, user-owned contract instance requires a separate operator restoration procedure. A whole-network reset has only been modeled with missing-account and unavailable-receipt responses.
+
 ## Limits
 
-This release supports ML-DSA-44, ML-DSA-65 and ML-DSA-87. The contract does not provide a recovery signer or hybrid policy. Losing the active encrypted backup or its password can permanently prevent spending. The browser path has been exercised in headless Chromium for live reads, unavailable-extension handling and confirmed transactions with a disposable test-only outer signer. A real Freighter session still needs end-to-end verification.
+The browser profile supports one ML-DSA-44, ML-DSA-65 or ML-DSA-87 key at a time. The [separate hybrid reference](HYBRID.md) requires both signatures and both successor proofs. Neither profile has a recovery signer. Losing an active key or backup password can permanently prevent spending. Browser tests use a disposable test-only outer signer for confirmed transactions. Installed Freighter authorization remains a manual verification gate.
 
-RPC and Testnet resets can make historical evidence unavailable. A saved RPC simulation is an observation. The outer envelope and network consensus use classical signing. The deployment and contract are unaudited.
+RPC availability and Testnet resets can limit historical verification. The evidence verifier distinguishes unavailable receipts, mismatching receipts, saved simulations and current state. The outer envelope and network consensus use classical signing.

@@ -4,7 +4,7 @@ Use the release artifact and Review callbacks with the SDK. The release manifest
 
 ## Install and run
 
-Use Node 22.22.0, Stellar CLI 30.1.0, and Rust with the `wasm32v1-none` target. CI pins Rust 1.98.1. The supplied release WASM was compiled with rustc 1.91.0-nightly af00ff2ce.
+Use Node 22.22.0 and Stellar CLI 30.1.0. CI runs host tests with Rust 1.98.1. Byte-for-byte WASM reproduction uses `nightly-2025-09-05` (`af00ff2ce`) with `wasm32v1-none`. Run `bash scripts/reproduce-wasm.sh` to build and compare both artifacts.
 
 ```sh
 npm ci
@@ -44,9 +44,20 @@ Set `algorithm` to select ML-DSA-44, ML-DSA-65 or ML-DSA-87 for new backups. The
 ## Evidence and measurements
 
 ```sh
-npm run spike
+# Use the pinned release bytes for the disposable Testnet fixture.
+mkdir -p contracts/target/wasm32v1-none/release
+cp deployments/qshield_account.wasm contracts/target/wasm32v1-none/release/
+QSHIELD_ACTIVE_ALGORITHM=ML-DSA-44 QSHIELD_SUCCESSOR_ALGORITHM=ML-DSA-87 \
+  QSHIELD_TEST_INTERRUPTED_BROADCAST=1 npm run spike
+npm run verify:evidence -- reports/hardened-run.json 694bf61f48722e7854d0209316ffe0d1207a198232e3a93b96d5b294b576ea86
 npm run verify:evidence -- reports/latest.json 694bf61f48722e7854d0209316ffe0d1207a198232e3a93b96d5b294b576ea86
 npm run bench
 ```
 
-The rehearse command writes its own report in `reports/hardened-run.json`. The verifier checks confirmed receipt hashes, source and ledgers, then reads live state. Historical negative simulations remain saved observations. No memory measurement is inferred from instruction counts or footprint limits.
+The rehearsal writes `reports/hardened-run.json`. The verifier checks confirmed receipt hashes, source, ledgers, fees and operations, then reads live state. Journaled hashes are polled after lost send responses. Historical negative simulations remain saved observations. The standard and hybrid manifests name the checked artifacts and available receipt verification.
+
+## Archived and missing state
+
+Treat an archived instance differently from a new account or a reset. Save the old account ID, last verified epoch, evidence and any pending transaction hash. Stop writes if the instance or its policy cannot be re-read. For a trusted archived executable, call `client.restoreWasm(wallet, review, journal)` explicitly and verify the receipt and live code. To restore an existing account instance, use an operator-reviewed Stellar restoration workflow and re-check the exact executable, active fingerprint, epoch and balance before authorizing spending.
+
+After an actual reset or when the prior account is irrecoverable, repeat deployment with a new salt, fresh key backup and explicit review. Verify initial possession and a zero-balance account before funding. The new contract ID is a separate account. Historical evidence remains useful as a dated record.

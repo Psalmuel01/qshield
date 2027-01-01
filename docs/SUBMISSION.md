@@ -1,60 +1,38 @@
-# QShield submission packet
+# QShield · Stellar Testnet judge walkthrough
 
-**Project name** QShield  
-**Network** Stellar Testnet  
-**Source** https://github.com/Psalmuel01/qshield  
-**Hosted frontend** https://qshield-beta.vercel.app
+[Public source on main](https://github.com/Psalmuel01/qshield) · [Live app](https://qshield-beta.vercel.app) · [Transition Lab](https://qshield-beta.vercel.app/app/transition) · [Evidence](https://qshield-beta.vercel.app/app/evidence) · [Existing demo video](https://www.youtube.com/watch?v=wPDmWEnJtg8)
 
-**Release source** https://github.com/Psalmuel01/qshield/tree/release/competitive
+## Problem and project description
 
-## Submission checklist
+Stellar wallet and treasury teams need to change a signing key without moving an account again, and they need evidence that the old key can no longer spend. QShield is open-source post-quantum transition infrastructure. It gives operators a workflow to fund a Stellar smart account, spend with a verified ML-DSA key, replace that key under the current policy, and verify the handoff on-chain.
 
-- [ ] Open the official DoraHacks event while signed in. Confirm the **Submit BUIDL** form is accepting entries and verify its cutoff and required fields. A reported extension lists January 1, 2027 at 17:00 UTC (20:00 in Qatar).
-- [ ] Verify the production HTTPS URL in a signed-out browser and on mobile. Open Transition Lab, Cryptography Lab, the wallet, and the evidence download. Submit only a URL that judges can open without an account.
-- [ ] In desktop Freighter on Testnet, approve site access and the five transaction envelopes. Record the contract address and transaction links. Restore the successor’s encrypted backup in a fresh browser session and confirm it can spend. See [Freighter walkthrough](FREIGHTER.md).
-- [ ] Rerun the Testnet rehearsal and verify the current receipts. Link the spend before rotation, rotation, and successor spend. Pair the retired-key RPC rejection with the valid successor spend and label the rejection as an RPC simulation.
-- [ ] Verify public source, license, pinned revision, reproducibility commands, threat model and scope in a signed-out window. Record any open PRD acceptance gates in `STATUS.md`.
-- [ ] Record and upload the 2–3 minute walkthrough below. Confirm it plays while signed out. Use the existing silent clip as a fallback only if the portal accepts it.
-- [ ] Enter the project name, team details, description, source, demo URL, video and on-chain references in the fields the portal exposes. Submit early and save the submission confirmation and public BUIDL link.
+Stellar CAP-87 supplies native ML-DSA verification. QShield adds the operational transition around it: account-bound proof of possession before funding and rotation, exact transaction-intent checks, encrypted local backups, and an evidence report that distinguishes a rejected simulation from a confirmed transaction. Operators can rotate among ML-DSA-44, 65 and 87. A separate Testnet reference requires Ed25519 and ML-DSA together for both spending and rotation.
 
-## YouTube walkthrough
+## Reproduce the judge walkthrough
 
-**Title** QShield on Stellar Testnet | Rotate a post-quantum key without moving the account
+1. Open [Transition Lab](https://qshield-beta.vercel.app/app/transition) without a wallet. Replay the milestones, look at the unchanged `C…` address and balance, and compare the before/after fingerprints and epochs.
+2. Open [Evidence](https://qshield-beta.vercel.app/app/evidence), click **Recheck Testnet receipts**, and download the JSON. Open the explorer receipts below. The retired-key check was a real enforced RPC simulation and was never broadcast.
+3. In [Cryptography Lab](https://qshield-beta.vercel.app/app/lab), compare local timings and confirmed Testnet envelope budgets. The AND diagram is illustrative. The hybrid receipts below are ledger results.
+4. Reproduce using [the pinned quick start](../README.md#try-it) and [Testnet commands](INTEGRATION.md). The [architecture and authorization flow](ARCHITECTURE.md) show the split between Freighter and the account policy.
 
-| Time | Show | Say |
+| Evidence | Standard | Standalone hybrid |
 |---|---|---|
-| 0:00–0:15 | Transition Lab and the public contract address | “Can a Stellar smart account replace its signing key without migrating the account again? QShield makes that transition reproducible and verifiable.” |
-| 0:15–0:45 | Funded account, Freighter approval and confirmed pre-rotation spend | “Freighter signs the outer Testnet transaction. QShield authorizes the smart-account spend locally with ML-DSA.” |
-| 0:45–1:25 | Rotation confirmation, same contract address and balance, epoch 0 → 1 | “The current policy approves the change. The successor proves possession. The account address and balance stay the same during rotation.” |
-| 1:25–1:55 | Fresh retired-key RPC rejection beside the successor’s confirmed spend | “The retired key fails on a fresh authorization request. The successor signs and spends from the same account.” |
-| 1:55–2:25 | Evidence verification, explorer and Cryptography Lab | “These are the Testnet receipts. The lab separates local timings from on-chain resource measurements. The report and open-source SDK let you reproduce the transition.” |
+| Account | [CBQR2…HBST](https://stellar.expert/explorer/testnet/contract/CBQR2ISSQWTTL4MPCFUFGSI5SWCUKVNUMB5P3CKTA43FMSTDJBLHNBST) | [CDKTN…36OK](https://stellar.expert/explorer/testnet/contract/CDKTNPZJLZ4LYUHEDRX34RWBPCYTAPDBVVOULLAKFW7R3OHFQVIE36OK) |
+| Rotation | [Ledger 6559901](https://stellar.expert/explorer/testnet/tx/6c02c221d68efacba40ce1fd14d56929107424a7e84ac78906b118140049b03c) | [Ledger 6559998](https://stellar.expert/explorer/testnet/tx/5d83563a919665f8ccb80b8b01543b129249ca541855250de1fd9d5a63e930de) |
+| Successor spend | [Ledger 6559904](https://stellar.expert/explorer/testnet/tx/ae897ea5fa1e27022ca190aed448dfa210f3b6769c04c2f24d3e9a095b2711f1) | [Ledger 6560000](https://stellar.expert/explorer/testnet/tx/ca220cad1a921cbb33b021836ca3cfe1cfa5029acd79942d04c374487d667a5b) |
+| Independently rechecked receipts | [Standard verification](../reports/verification-release-standard.json) | [Hybrid verification](../reports/verification-release-hybrid.json) |
 
-Record with a disposable Testnet account. Keep password entry, backups, and extension recovery material out of frame. Cut ledger wait time after preserving the approval and confirmed result. Put the public demo, pinned source revision and explorer links in the description.
+[Parameter sizes and measured fees](BENCHMARKS.md) · [Security limitations](SECURITY.md) · [Acceptance report](../STATUS.md)
 
-## Project description
+## Narrated demo script · 2 minutes 25 seconds
 
-QShield gives Stellar wallet and treasury teams a way to rehearse a post-quantum key rotation and prove it worked. Move test XLM into a Soroban smart account, spend with a native ML-DSA signature, then replace the signing key while preserving the account address and its balance at rotation. The evidence pairs a fresh retired-key rejection with a confirmed successor spend. The open-source SDK reproduces the flow, and Cryptography Lab shows the measured tradeoffs across ML-DSA-44, ML-DSA-65 and ML-DSA-87.
+| Time | On screen | Narration |
+|---|---|---|
+| 0:00–0:20 | Landing page into Transition Lab | “A wallet team can turn on a new signature scheme. The hard part is changing the key safely and showing that the previous key is really out of service. We built QShield to make that handoff repeatable on Stellar.” |
+| 0:20–0:45 | Deposit and active-key spend with explorer links | “This is our Testnet run. A classic account funded the smart account with test XLM. The fee source paid for the envelope, and the contract account independently authorized this spend with its ML-DSA-44 key. You can open both receipts from the timeline.” |
+| 0:45–1:20 | Rotate, point to account address, balance, fingerprints and epoch | “Watch these two rows. The current key approves the exact rotation. The proposed ML-DSA-87 key proves we hold it before the contract accepts the change. The fingerprint and policy epoch change. At that point the account address and balance stay the same.” |
+| 1:20–1:45 | Retired-key rejection beside successor spend | “We made a fresh request with the old key. Stellar RPC rejected its authorization in simulation, so it was never broadcast. With the new key, the equivalent spend confirmed on-chain from the same account.” |
+| 1:45–2:05 | Live evidence recheck plus the archived-code restoration receipt | “You can verify the six headline receipts here. We also rehearsed a separate recovery path for archived contract code. The ordinary operation stopped, then an explicit restore made the same trusted executable live again.” |
+| 2:05–2:25 | Cryptography Lab source switch and repo | “The lab keeps local signing timings separate from what the network charged. For teams evaluating a two-key policy, the standalone hybrid contract shows Ed25519 and ML-DSA working together. The SDK and reports let you check those claims yourself.” |
 
-The standalone hybrid reference requires Ed25519 and ML-DSA together for every authorized spend and rotation. Both successor keys must prove possession. The main browser wallet uses the independently deployed ML-DSA-only release.
-
-## Judge walkthrough
-
-1. Open the landing page and play the illustrative authorization sequence.
-2. Open Transition Lab and replay the recorded key rotation. Compare the address and balance before and after, then open the successor spend receipt.
-3. In Cryptography Lab, switch between local timings and confirmed Testnet resource measurements. Switch one signature off in the illustrative AND diagram and open the separate confirmed hybrid receipt.
-4. In Evidence, verify the recorded transaction receipts against Stellar RPC.
-5. To recreate a personal browser run, follow [Freighter approvals](FREIGHTER.md). To reproduce without the extension, use the test commands in [Integration](INTEGRATION.md).
-
-## Public verification targets
-
-- Current ML-DSA-only rehearsal: `CBWGPFXXI2LXQJYVZDH4SUDZSZZL6544ZHACF7QRDXZBFZUDTE3WDOJN`
-- Confirmed pre-rotation spend: https://stellar.expert/explorer/testnet/tx/cd5cca3f20050ef60f421041a4aa89fffb4e5b96df013d88630f6f8028620327
-- Confirmed rotation: https://stellar.expert/explorer/testnet/tx/6522f8ef8b45ece7460b6aaa63dbbb94d2e39f99f2ed55c9b03d633bac7e619a
-- Confirmed successor spend: https://stellar.expert/explorer/testnet/tx/ce5de9507c4ca9d76afbb24aad53af77230f6462c641eb5ec76f013ea41aea57
-- Hybrid contract: `CDEGEN6CM64KCOJ7VRA3LT25PYND7UFSRNDFQEJKGUZ5AEBVBNALS7WW`
-- Hybrid successor spend: https://stellar.expert/explorer/testnet/tx/77b760b60137799af6325541cb3632463ef706e6ab81f0a4ae1b5ddc282b6a3a
-- Dropped-response recovery receipt: https://stellar.expert/explorer/testnet/tx/d261d0b6833648917d80235e77034911b45eefca424b21ce7bc05b6397fd1496
-
-The project is unaudited. Wallet fixture runs use a disposable outer-envelope signer. A real Freighter session requires operator approvals and is reported separately. Testnet history retention and resets can make older receipts unavailable. A 28-second silent walkthrough covers the illustrative authorization flow, recorded transition, measurement tabs, hybrid policy diagram and live receipt recheck. It does not show real extension approvals. No submission has been sent.
-
-Event listing: https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail
+The existing submitted-video asset, if used, is the 1:34 narrated recording of the earlier [January 1 rehearsal](../reports/archive/2027-01-01-hackathon.json). This longer script is for a fresh recording. QShield is an unaudited Testnet prototype. Network consensus and outer envelopes have their own security assumptions. The browser wallet uses ML-DSA-only authorization, and installed Freighter approvals are tracked in the audit. Build creation and event submission are separate platform statuses. This release pass did not submit or edit an entry. [Full Orbit event and requirements](https://dorahacks.io/hackathon/stellar-hacks-full-orbit/detail)

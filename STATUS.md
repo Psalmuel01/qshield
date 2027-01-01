@@ -1,95 +1,69 @@
-# QShield implementation status
+# QShield release acceptance
 
-## January 1 submission check
+QShield is an unaudited Testnet prototype for post-quantum key transitions. The Standard and Hybrid contracts were rebuilt byte for byte. The refreshed standard run confirmed a funded ML-DSA-44 → ML-DSA-87 transition and the hybrid run confirmed the corresponding AND-policy transition. Independent RPC rechecks verified **six receipts for each policy**, plus the explicit code restoration and interrupted-broadcast recovery. The live states were at epoch 1 when rechecked. The current [standard](deployments/testnet.json) and [hybrid](deployments/testnet-hybrid.json) manifests contain receipt URLs, source provenance and verification timestamps. The [deployment inventory](deployments/README.md) preserves earlier runs.
 
-- A fresh ML-DSA-44 → ML-DSA-87 Testnet run preserved contract `CBWGPFXXI2LXQJYVZDH4SUDZSZZL6544ZHACF7QRDXZBFZUDTE3WDOJN`. It confirmed spends before and after rotation. A fresh retired-key authorization was rejected by enforced RPC simulation. `reports/latest.json` records the run and `reports/verification-2027-01-01.json` independently verified all six receipts on January 1.
-- Before the refresh, the December primary receipts were unavailable through the configured RPC, while its current account state was observable. The December reports remain useful as dated observations.
-- QShield is live at https://qshield-beta.vercel.app. Signed-out production requests verified the wallet bundle, both labs, live account policy and all six January receipts. An installed Freighter walkthrough and final video remain release gates.
-- Open PRD work includes the remaining T09 token/target/context cases, T12 nested and delegated contexts, and T20 reset handling evidence. P1-04 is the optional OpenZeppelin adapter. The PRD also targets three external testers or a documented mentor review.
+**Manual gates remain open.** The browser fixture uses a disposable outer-envelope signer. Installed Freighter approvals and an external tester or mentor review require operator evidence. The live Testnet reset gate stays open. The optional OpenZeppelin adapter is unimplemented.
 
-The current Testnet release accepts a single registered key in ML-DSA-44, ML-DSA-65 or ML-DSA-87. Testnet confirmed complete 44 → 87 and 87 → 65 transitions. The browser UI also confirmed deployment, deposit, two spends and rotation with a disposable outer-envelope signer.
+## Evidence layers
 
-## PRD acceptance map
+- **Ledger receipt** is a confirmed Testnet transaction. The independent verifier rechecked the actual envelope, hash, fee, ledger and operations.
+- **Enforced RPC simulation** is an observed authorization outcome without broadcast. Comparisons before and after rejection batches re-read the live balance and active policy.
+- **Local Soroban host** exercises the Rust implementation and built-in signature verification. The hybrid local rotation test mocks current-policy approval and exercises real successor proofs. The separate Testnet hybrid rotation authenticates both current signatures.
+- **Mock RPC and browser fixture** exercise failure inputs or replace the outer signer explicitly. These results do not establish real extension approval or an actual network reset.
 
-| PRD item | Status | Verification |
-|---|---|---|
-| P0-01 native ML-DSA | Verified | All three parameters passed local NIST ACVP verification and signed real Testnet spends with native CAP-87. |
-| P0-02 account diagnostics | Verified | Live Horizon G-account and verified C-account inspection. Known release code hash, retrieved WASM hash, native asset policy, epoch and live balance. |
-| P0-03 atomic deploy and initial possession | Verified | Constructor requires Testnet native SAC and an account-bound initial proof. Testnet rejected wrong asset/wrong proof. SDK checked code, initial public key, epoch and zero balance before deposit. |
-| P0-04 owner-approved deposit | Verified | Exact XLM deposit confirmed for multiple SDK runs and the browser workflow. A disposable classic signer approved browser test envelopes. |
-| P0-05 native PQ spend | Verified | Confirmed Testnet spends for 44, 65 and 87. Browser spends used local ML-DSA signatures and a separate disposable outer signer. |
-| P0-06 key and parameter rotation | Verified | Native current-policy approval and successor possession. Both cross-parameter runs retained the C-address and 0.9990000 XLM balance around rotation and advanced epoch from 0 to 1. |
-| P0-07 rejection matrix | Verified for headline path, additional cases tracked below | Real signed spends before and after rotation. Retired-key rejection, stale epoch, expired authorization, tampered amount and used nonce tested in enforced RPC. The expanded run also rejected wrong-network/account signatures, empty contract signatures, wrong parameter signatures, fee-source-only spends, unauthorized rotation and invalid candidate proofs. |
-| P0-08 SDK, CLI, evidence and measurements | Substantial | Independent operations, verified intent and policy, bounded expiry, pending-hash journal and recovery, versioned JSON and independent receipt verification of WASM upload, constructor key, rotation epoch and successor key, confirmed fees and ledger numbers. Measured charged fees, request size and resource limits. RPC exposed no host-memory figure. |
-| P0-09 web and release | Public demo available, manual wallet gate open | Signed-out Vercel production checks, release branch CI, a clean public clone, the deployment manifest, and a short walkthrough have been verified. External feedback and a real Freighter approval run remain open. |
-| P1-02 encrypted key backup | Verified | Web Crypto AES-GCM/PBKDF2, authenticated parameter set and deployment salt, legacy 65 import, wrong-password and metadata-tampering controls. Browser deployed from an imported backup in a fresh context and spent using the successor backup in another fresh context. |
-| P1-03 parameter comparison | Verified | All three parameter sets have confirmed native spend receipts and local benchmark samples. Reports include Testnet explorer links and downloadable evidence. |
-| P1-01 hybrid | Verified on Testnet, separate CLI reference | Both keys required for spends and rotation. Both successor proofs checked, with eight negative RPC controls. Browser wallet remains on the existing ML-DSA-only executable. |
-| P1-04 OpenZeppelin adapter | Open | No integration is advertised. |
+## Product requirements
 
-## Current release evidence
+| Requirement | Status | Test evidence | Source | Remaining limitation | Manual action |
+|---|---|---|---|---|---|
+| P0-01 Native ML-DSA | Verified | ACVP 44/65/87 plus confirmed spends | [Rust verifier](contracts/qshield-account/src/lib.rs), [ACVP fixtures](contracts/qshield-account/fixtures), [measurements](docs/BENCHMARKS.md) | Covers Stellar Testnet contract authorization | None |
+| P0-02 Diagnostics | Verified | Live G-account and known C-account inspections, code hash, signer fingerprint, epoch, balance and unknown-contract recognition | [Inspector UI](apps/web/app.js), [RPC handler](scripts/web.ts), [release inspector](packages/sdk/src/releases.ts) | Unknown policies remain unidentified | None |
+| P0-03 Atomic initialization | Verified | Real constructor, rejected wrong native asset and proof, zero-balance pre-funding read | [Contract](contracts/qshield-account/src/lib.rs), [Testnet proof](reports/latest.json) | Prefunding assumes the configured Stellar RPC | None |
+| P0-04 Owner-approved XLM deposit | Verified in CLI and fixture | Confirmed transfer and exact balance increase | [SDK](packages/sdk/src/client.ts), [Testnet proof](reports/latest.json) | Installed-wallet approval is separate | Freighter approval for manual walkthrough |
+| P0-05 Native PQ spend | Verified | Live spends for 44, 65 and 87 and six verified current receipts | [SDK](packages/sdk/src/client.ts), [verifier](packages/sdk/src/evidence.ts), [verification](reports/verification-release-standard.json) | Fee source signs the outer envelope separately | None |
+| P0-06 Key and parameter rotation | Verified | Confirmed 44 → 87 and 87 → 65, unchanged address and balance at rotation, incremented epoch, successor spend | [Contract](contracts/qshield-account/src/lib.rs), [44 → 87](reports/latest.json), [87 → 65](reports/mldsa87-to-65.json) | Uses one signature family across parameter sets | None |
+| P0-07 Rejection matrix | Verified for headline path | Enforced RPC rejects retired, replayed, expired, cross-network and mutated authorization. RPC reads confirm retained policy and balance | [Testnet runner](scripts/spike.ts), [observations](reports/latest.json) | See the T12 nested-relay limitation below | None |
+| P0-08 SDK, CLI, evidence and measurements | Verified core | Independent operations, confirmed interrupted-send recovery, byte-identical builds and receipt verification | [SDK](packages/sdk/src/client.ts), [CLI](scripts/account.ts), [measurements](docs/BENCHMARKS.md) | Single confirmed network sample per listed path. RPC exposed no host-memory measure | None |
+| P0-09 Web and release | Implemented, manual verification open | Public Vercel build, 91 responsive browser checks and signed-out receipt rechecks | [Web](apps/web), [browser checks](scripts/ui-smoke.ts), [deployment tooling](scripts/build-vercel.ts) | The recorded Lab replays evidence. It is not a live transaction editor. External review and installed-wallet evidence remain open | One Freighter operator, plus external testers or mentor |
+| P1-01 Hybrid AND | Verified standalone | Six verified receipts, 11 enforced negative simulations and dedicated Rust tests | [Hybrid contract](contracts/qshield-account/src/hybrid.rs), [Rust tests](contracts/qshield-account/src/hybrid_test.rs), [verified receipts](reports/verification-release-hybrid.json) | Paired recoverable backups and browser authorization need separate design and tests | None for CLI proof |
+| P1-02 Encrypted key backup | Verified with test signer | SDK tests and browser restore in a fresh context, wrong-password and retired-key rejection | [SDK backup](packages/sdk/src/backup.ts), [browser fixture](scripts/ui-wallet-test.ts) | Installed Freighter walkthrough still open. Loss of the backup or password can lock the account | Freighter walkthrough |
+| P1-03 Parameter comparison | Verified | Local 17-sample medians and confirmed Testnet samples, JSON with explorer links | [Benchmarks](docs/BENCHMARKS.md), [comparison UI](apps/web/lab.js) | One on-chain sample per comparison row. Public address links serve as the PRD's link/QR option | None |
+| P1-04 OpenZeppelin verifier adapter | Open, optional | No adapter evidence | [Scope](docs/ARCHITECTURE.md) | Separate compatibility and review work | None |
 
-- Contract `CBJIBTOCVA3RHVBK5DWOSYQAFUHQM5QTZE3Z3XASIR7SSC6QBKWNBCKY`.
-- WASM SHA-256 `694bf61f48722e7854d0209316ffe0d1207a198232e3a93b96d5b294b576ea86`.
-- `reports/mldsa44-to-87.json` documents the December 44 → 87 run. `reports/mldsa87-to-65.json` documents 87 → 65. The January 44 → 87 run is in `reports/latest.json`.
-- `reports/verification.json` and `reports/verification-mldsa87-to-65.json` record twelve independently rechecked confirmed transactions and live policy.
-- `reports/browser-wallet-fixture.json` records five confirmed browser transactions. After rotation, the browser rejected the retired backup before signing and restored the successor in a fresh context. The test substitutes only the disposable outer signer. It does not exercise the Freighter extension.
-- `deployments/testnet.json` records exact hashes and ledgers. The previous release remains inspectable and existing ML-DSA-65 backups remain importable.
+## Security and reproducibility criteria
 
-## Expanded acceptance matrix
+| Criterion | Status | Verified evidence | Relevant source | Remaining limitation | Manual action |
+|---|---|---|---|---|---|
+| T01 FIPS 204 interop / CAP-87 | Verified | Local published vectors plus real Testnet spends | [Host tests](contracts/qshield-account/src/test.rs), [SDK vectors](packages/sdk/src/conformance.test.ts) | Testnet and local host | None |
+| T02 Invalid message, key, context, signature | Verified | Local host and language binding tests reject altered bytes and malformed lengths | [Host tests](contracts/qshield-account/src/test.rs), [SDK tests](packages/sdk/src/encoding.test.ts) | Enumerated inputs | None |
+| T03 Unsupported algorithm or policy | Verified | Unsupported size retains original policy. Hybrid rejects either incorrect signer | [Standard tests](contracts/qshield-account/src/test.rs), [hybrid tests](contracts/qshield-account/src/hybrid_test.rs) | Only released modes are exposed | None |
+| T04 Atomic deploy and occupied address | Verified | RPC rejects occupied address and mismatched executable | [SDK](packages/sdk/src/client.ts), [report](reports/latest.json) | Trusted release allowlist | None |
+| T05 Approved native XLM deposit | Verified | Confirmed 1 XLM deposit and balance read | [Report](reports/latest.json) | Disposable Testnet fee source | None |
+| T06 Decline, insufficient funds, invalid destination | Verified | SDK refused approval and unverified backup. RPC refused oversized deposit | [Runner](scripts/spike.ts) | Freighter popup refusal still separate | Operator for installed extension |
+| T07 Valid active spend | Verified | Confirmed active spend and exact known amount | [Receipt verification](reports/verification-release-standard.json) | Native XLM | None |
+| T08 Wrong or absent contract signatures | Verified | Enforced RPC rejects empty, wrong parameter and fee-source-only calls | [Runner](scripts/spike.ts) | Recorded simulation outcomes | None |
+| T09 Post-signature amount, recipient, token, target, context | Verified for recorded mutations | Positive unchanged control and enforced RPC rejection of modified execution arguments, credential root token/target and an inserted nested context. SDK intent also rejects mismatches | [Runner](scripts/spike.ts), [intent tests](packages/sdk/src/client.test.ts) | Token and target controls mutate the signed authorization root while retaining the native execution operation | None |
+| T10 Nonce replay and expiration | Verified | Enforced RPC rejects an already consumed address authorization and expired signatures | [Report](reports/latest.json) | Testnet observations | None |
+| T11 Cross-network/account and epoch | Verified | Enforced RPC rejects all three mismatches | [Runner](scripts/spike.ts) | Testnet with a wrong-network signature as a negative control | None |
+| T12 Unsupported, nested and delegated contexts | Covered with stated layer limits | Native burn, approve, transfer-from and unauthorized rotation rejected by RPC. A separately confirmed classic-owner allowance stayed intact after an unauthorized delegated spend attempt. Signed tree mutation rejected by RPC. Host tests reject extra auth contexts with an otherwise valid signature | [Allowance audit](reports/delegated-allowance-audit.json), [verified allowance receipt](reports/verification-allowance-audit.json), [standard host](contracts/qshield-account/src/test.rs), [hybrid host](contracts/qshield-account/src/hybrid_test.rs) | An end-to-end nested invocation through a separate deployed relay remains untested | None |
+| T13 Valid possession plus current-policy approval | Verified | Both policy variants confirmed rotation and retained address and balance | [Standard](reports/latest.json), [hybrid](reports/hybrid-testnet.json) | Testnet | None |
+| T14 Invalid, missing, malformed, stale successors | Verified | Enforced RPC rejects wrong proof, modified candidate, wrong epoch, same key, missing and malformed proof, and proof from prior epoch. Local hybrid mocked-parent test exercises candidate proofs | [Standard runner](scripts/spike.ts), [hybrid fixture](scripts/hybrid-testnet.ts) | Rejections observed in simulation. State reread independently | None |
+| T15 Retired key on fresh current-epoch request | Verified | Enforced RPC rejected retired signer with fresh nonce and otherwise valid invocation | [Report](reports/latest.json) | No rejected transaction broadcast | None |
+| T16 Successor fresh equivalent spend | Verified | Confirmed native spend at same account | [Standard verification](reports/verification-release-standard.json) | Native XLM | None |
+| T17 Old-epoch authorization after rotation | Verified | Enforced RPC rejected stale epoch | [Report](reports/latest.json) | Testnet | None |
+| T18 Hybrid AND policy | Verified | Real host verifier tests and signed Testnet policy. Missing/incorrect Ed25519 or PQ and malformed/missing successor proofs denied | [Hybrid tests](contracts/qshield-account/src/hybrid_test.rs), [hybrid report](reports/hybrid-testnet.json) | Browser hybrid is deferred | None |
+| T19 Backup restore and tamper controls | Verified in fixture and SDK | Backup password/metadata/KDF checks and fresh-context successor restoration | [SDK tests](packages/sdk/src/backup.test.ts), [browser fixture](scripts/ui-wallet-test.ts), [five confirmed browser receipts and request audit](reports/browser-wallet-audit.json) | Disposable outer signer | Operator for extension path |
+| T20 Missing/expired state, TTL, restore, reset | Partial | Missing-state and reset-equivalent Mock RPC, observed historical receipt unavailability, real archived hybrid WASM restored deliberately, local host TTL extension retains policy and code deployment rechecked | [Mock RPC tests](packages/sdk/src/client.test.ts), [host TTL test](contracts/qshield-account/src/test.rs), [actual restoration](https://stellar.expert/explorer/testnet/tx/6a7d838bebd578ed76549879b6a0a7b280ddfa52aad16f4ac0caf900e7a9ef15) | No observed global reset or restoration of an archived account instance. The verified restoration covered executable WASM | Wait for a real scheduled reset to verify network behavior |
+| T21 Interrupted, expiry and duplicate outcomes | Verified with layer split | Real accepted broadcast with omitted response recovered its original hash after one send. Mocked incomplete retention and covered expiration preserve or resolve the journal | [Recovery SDK](packages/sdk/src/client.ts), [ledger recovery evidence](https://stellar.expert/explorer/testnet/tx/c0d5a561b9a20955ec86d0f6433ede069ae1d847ba0279bb483ca5987c661e02) | A UI timeout with the actual Freighter extension is unobserved | Operator if reproducing extension interruption |
+| T22 Evidence and actual ledger values | Verified | Twelve refreshed confirmed receipts independently rechecked. Simulation and unavailable receipts labeled distinctly | [Standard](reports/verification-release-standard.json), [hybrid](reports/verification-release-hybrid.json), [verifier](packages/sdk/src/evidence.ts) | Historical RPC retention is bounded | None |
+| T23 Fresh clone and documented toolchain | Verified in release checks | Lockfiles, pinned Node/Rust/Stellar, contract build comparison, tests and production browser verification | [Reproduction](scripts/reproduce-wasm.sh), [CI](.github/workflows/ci.yml), [README](README.md) | Testnet job is explicitly dispatched because it submits disposable transactions | None |
 
-| Criteria | Observed result |
-|---|---|
-| T01–T03 | ACVP samples for all three parameter sets passed local Rust host and SDK conformance checks. Real Testnet spends verified generated signatures. Wrong local verification domain, wrong key, corrupted signature, altered payload, malformed signature length and unsupported key length rejected. |
-| T04–T06 | Occupied address and unexpected executable rejected. Exact deposit confirmed. Declined deposit, insufficient funds and an unverified destination rejected before submission. |
-| T07–T10 | Real active spend. Empty signature, fee source alone, wrong parameter set, changed amount/recipient, replayed nonce and expiry rejected. SDK tests flat exact invocations. A complete post-signature token/target/context mutation matrix remains open. |
-| T11–T12 | Wrong network, wrong account and stale epoch denied by Testnet RPC. Rust tests extra contexts, approval, wrong asset, wrong sender and zero amount. Testnet rejected unauthorized rotation and native burn. Full nested invocation and delegated allowance coverage remains open. |
-| T13–T17 | Cross-parameter rotations and successor spends confirmed. Wrong/missing/modified proof, wrong epoch, same key and malformed candidate rejected without changing epoch or observed balance. Retired and stale authorization rejected. |
-| T18 | Verified by the separate hybrid Testnet fixture. Both required on spending and rotation. Single-signer, wrong Ed25519, stale signer and invalid successor proof cases rejected. |
-| T19 | Wrong password, altered metadata/parameter and KDF downgrade rejected. Backups restored across fresh browser contexts. |
-| T20–T21 | Recovery tests verify expired hashes clear only when complete RPC history covers the pending window. Unknown outcomes retain the hash and the browser blocks another submission. Missing state and RPC outage fail closed in SDK tests. A real Testnet acceptance fixture dropped the response after an accepted submission. Recovery confirmed the original journaled hash with exactly one broadcast. A real Testnet reset remains untested. |
-| T22–T23 | Eighteen receipts for three benchmark/matrix runs independently verified. Saved balance and negative simulation observations labeled separately. Clean public clone passed installation, tests and build. The hosted reader rechecked all six receipts from the primary run. Manual external review remains open. |
+## Additional PRD deliverables and choices
 
-The full adversarial run is in `reports/adversarial-matrix.json`. The separate re-query is in `reports/verification-adversarial-matrix.json`.
-
-## Reproduce
-
-```sh
-npm ci
-npm run lint
-npm test
-npm run build
-npm run test:contrast
-cargo test --locked --manifest-path contracts/Cargo.toml
-stellar contract build --manifest-path contracts/qshield-account/Cargo.toml
-QSHIELD_ACTIVE_ALGORITHM=ML-DSA-44 QSHIELD_SUCCESSOR_ALGORITHM=ML-DSA-87 npm run spike
-npm run verify:evidence -- reports/latest.json 694bf61f48722e7854d0209316ffe0d1207a198232e3a93b96d5b294b576ea86
-npm run bench
-npm run start:production
-```
-
-With the production app running, use `npm run test:ui` for the browser smoke suite and `npm run test:ui:wallet` for the opt-in Friendbot-funded live browser fixture. Nine SDK tests and four Rust tests passed. See the benchmark and integration guides for measurements and exact workflow details.
-
-## Dark workspace redesign
-
-The public site now uses self-hosted Geist and IBM Plex Mono, with a labeled illustrative authorization simulator and a Canvas signal overlay. The dashboard and Transition Lab show recorded Testnet receipts, a replay of confirmed rotation milestones, before/after balance snapshots with an explicit live read, and resource comparisons extracted from confirmed Testnet samples. Wallet activity shows actual confirmation or failure responses from the current session. Contract, SDK and signer behavior were preserved.
-
-Reviewed landing and Transition Lab renders at 1440px and 390px, plus responsive checks at 768px and 320px. The production smoke suite passed 77 checks and the contrast script passed 18 designated pairs. The separate browser Testnet regression confirmed five transactions after the redesign using a disposable outer-envelope signer. Its results are in `reports/browser-wallet-redesign.json`.
-
-## Competitive release verification
-
-- The public repository baseline CI run [50595332659](https://github.com/Psalmuel01/qshield/actions/runs/50595332659) passed before the release changes.
-- The separate hybrid executable was deployed on Stellar Testnet. See `deployments/testnet-hybrid.json` and `reports/hybrid-testnet.json`.
-- `reports/release-acceptance.json` records one-broadcast recovery of transaction `d261d0b6833648917d80235e77034911b45eefca424b21ce7bc05b6397fd1496` at ledger 6345534.
-- The production wallet identifies extension approvals, validates the Testnet network and times out before submission if no signed envelope is returned. A real extension session still requires manual approvals. The procedure is in `docs/FREIGHTER.md`.
-- `reports/browser-wallet-release.json` records five new confirmed Testnet transactions from the patched production build using a disposable outer-envelope signer. Fresh contexts restored the initial and successor backups. The retired backup was rejected before signing, and the contract ID stayed the same.
-- The Cryptography Lab compares archived local timings and raw signature sizes with separate confirmed Testnet spend observations, and labels its hybrid decision diagram illustrative.
-
-### Public release candidate
-
-- The Railway production image was built from the tracked archive at `a787713` on `release/competitive`. Deployment ID `508d7ba9-1c37-4179-9ef2-4c437a5743fd` reported success.
-- The December Railway deployment verified the health endpoint, Lab API and public Testnet read endpoints. The Railway trial expired and its domain now returns 404.
-- A fresh public clone of `a787713` passed lockfile installation, lint, nine SDK tests, production build and 18 contrast checks. Four local Rust tests passed and the default WASM still reproduces the previous deployed artifact byte for byte.
-- The local and hosted production browser suites each passed 87 checks across 320, 390, 768 and 1440px. The hosted run rechecked six Testnet receipts and verified that wallet controls remain disabled until the signing module loads. See `reports/hosted-ui-release.json`.
-- The [deployed revision’s CI](https://github.com/Psalmuel01/qshield/actions/runs/50596879224) and the separate [manual Testnet CI](https://github.com/Psalmuel01/qshield/actions/runs/50596454277) passed.
-- The submission packet lives in `docs/SUBMISSION.md`. The draft release contains the 28-second walkthrough and three evidence reports. Manual Freighter approval, the outstanding T09/T12 context cases, a live Testnet-reset rehearsal and final submission remain open.
+| Requirement | Status | Evidence or source | Remaining limitation or action |
+|---|---|---|---|
+| Public source, license, live app and docs | Available | [README](README.md), [license](LICENSE), [upstream attribution](docs/UPSTREAM.md), [live app](https://qshield-beta.vercel.app) | Live build revision can be checked at `/api/health` |
+| Description, architecture, judge workflow and narrated script | Prepared | [Submission package](docs/SUBMISSION.md), [architecture](docs/ARCHITECTURE.md), [measurements](docs/BENCHMARKS.md) | Existing 1:34 video is shorter than the PRD target. The 2:25 script is ready for recording. Final event submission is operator-controlled |
+| Three external reviewers or a documented mentor review | Open | No external review evidence recorded | Obtain review and record observations |
+| State schema, fingerprints and events | Documented deviations | [Contract](contracts/qshield-account/src/lib.rs), [encoding](docs/SECURITY.md) | Released fingerprints hash the public-key bytes and show the parameter alongside. Policy version is represented by the executable and versioned signature domains. The deployed standard event records the new epoch. Changing the on-chain encoding or event shape would create a new WASM release |
+| Browser lifecycle and exact funding preview | Substantial | [Browser wallet](apps/web/wallet.ts), [integration guide](docs/INTEGRATION.md) | The wallet shows exact source, account, amount, fee and hash. It does not expose an independent classic reserve breakdown or a separate stage-by-stage rotation status editor |
+| Post-hackathon roadmap | Outside MVP | [Security boundaries](docs/SECURITY.md) | Mainnet custody, recovery policy, and independent algorithm families require further design and review |

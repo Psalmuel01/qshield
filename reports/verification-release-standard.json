@@ -1,0 +1,222 @@
+{
+  "savedBalanceContinuity": {
+    "before": "9990000",
+    "after": "9990000",
+    "matches": true,
+    "verification": "saved_observation"
+  },
+  "network": "TESTNET",
+  "verifiedAt": "2027-01-01T17:23:24.651Z",
+  "account": "CBQR2ISSQWTTL4MPCFUFGSI5SWCUKVNUMB5P3CKTA43FMSTDJBLHNBST",
+  "receipts": [
+    {
+      "name": "Upload contract",
+      "hash": "c61cd2a86958b187939fff2f5b21413c8f251ce464c993bbfa2e4daee7ac4b70",
+      "ledger": 6559894,
+      "actualFeeStroops": "21333",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/c61cd2a86958b187939fff2f5b21413c8f251ce464c993bbfa2e4daee7ac4b70",
+      "verification": "verified"
+    },
+    {
+      "name": "Deploy account",
+      "hash": "01d93b1cf66dd056b9ce92ed92d79fe63de166dbffbdcc133dd7788e67275aa4",
+      "ledger": 6559895,
+      "actualFeeStroops": "381649",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/01d93b1cf66dd056b9ce92ed92d79fe63de166dbffbdcc133dd7788e67275aa4",
+      "verification": "verified"
+    },
+    {
+      "name": "Deposit test XLM",
+      "hash": "8110378087798c547a5dac878612d221e076476ccd122ec53da512681369ac05",
+      "ledger": 6559897,
+      "actualFeeStroops": "230269",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/8110378087798c547a5dac878612d221e076476ccd122ec53da512681369ac05",
+      "verification": "verified"
+    },
+    {
+      "name": "Active-key spend",
+      "hash": "b9666b0ec6c14e5c47b70f2ccb0c11803dbac8ea490385152d10c5cf0027dfdc",
+      "ledger": 6559898,
+      "actualFeeStroops": "15445",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/b9666b0ec6c14e5c47b70f2ccb0c11803dbac8ea490385152d10c5cf0027dfdc",
+      "verification": "verified"
+    },
+    {
+      "name": "Rotate signing key",
+      "hash": "6c02c221d68efacba40ce1fd14d56929107424a7e84ac78906b118140049b03c",
+      "ledger": 6559901,
+      "actualFeeStroops": "343472",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/6c02c221d68efacba40ce1fd14d56929107424a7e84ac78906b118140049b03c",
+      "verification": "verified"
+    },
+    {
+      "name": "Successor-key spend",
+      "hash": "ae897ea5fa1e27022ca190aed448dfa210f3b6769c04c2f24d3e9a095b2711f1",
+      "ledger": 6559904,
+      "actualFeeStroops": "21093",
+      "explorer": "https://stellar.expert/explorer/testnet/tx/ae897ea5fa1e27022ca190aed448dfa210f3b6769c04c2f24d3e9a095b2711f1",
+      "verification": "verified"
+    }
+  ],
+  "supplementalReceipts": [
+    {
+      "name": "interrupted-broadcast-recovery",
+      "hash": "c0d5a561b9a20955ec86d0f6433ede069ae1d847ba0279bb483ca5987c661e02",
+      "ledger": 6559906,
+      "verification": "verified"
+    }
+  ],
+  "currentState": {
+    "verification": "observed",
+    "algorithm": "ML-DSA-87",
+    "epoch": 1,
+    "balanceStroops": "9970000",
+    "observedLedger": 6560108
+  },
+  "historicalChecks": [
+    {
+      "name": "constructor-wrong-asset",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "constructor-wrong-possession",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "already-occupied-address",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "prefunding-integrity",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "insufficient-deposit",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "fee-source-only-spend",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "empty-contract-signature",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "wrong-registered-algorithm",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "wrong-network-signature",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "wrong-account-signature",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "unsupported-native-context",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "unsupported-native-approve",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "unsupported-delegated-transfer-from",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "wrong-successor-possession",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "unauthorized-rotation",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "rotation-wrong-epoch",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "rotation-same-key",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "rotation-malformed-candidate",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "rotation-missing-proof",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "rotation-modified-candidate",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "pre-rotation-rejections-retain-state",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "balance-and-epoch-continuity",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "retired-key-fresh-auth",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "stale-epoch",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "expired-auth",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "stale-successor-proof",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "malformed-successor-proof",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "unmodified-signed-transfer-control",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "post-signature-token-substitution-in-auth-root",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "post-signature-target-substitution-in-auth-root",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "post-signature-nested-context-insertion",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "tampered-recipient",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "tampered-amount",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "post-rotation-rejections-retain-state",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "reused-address-authorization",
+      "verification": "saved_observation"
+    },
+    {
+      "name": "replayed-authorization-retains-state",
+      "verification": "saved_observation"
+    }
+  ]
+}
