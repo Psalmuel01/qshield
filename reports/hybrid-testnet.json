@@ -1,0 +1,151 @@
+{
+  "network": "TESTNET",
+  "policy": "Ed25519 AND ML-DSA",
+  "wasmHash": "73b4ec7dfd46cbcc206127925f80215d1189ff2d364170d62306946adee9f6b7",
+  "account": "CDEGEN6CM64KCOJ7VRA3LT25PYND7UFSRNDFQEJKGUZ5AEBVBNALS7WW",
+  "feeSource": "GC4UCEJC7CFFQE2ISNCYJKOE4IIZX7G3YX2LM2DW5R244KDPYA33S34J",
+  "transactions": [
+    {
+      "name": "Upload hybrid WASM",
+      "hash": "e3dbe6f8012b541eab7ca40ae4662d9070f58202fc844ab5ada9d989430e197e",
+      "ledger": 6345488,
+      "feeStroops": "40517346",
+      "resources": {
+        "instructions": 8154818,
+        "diskReadBytes": 0,
+        "writeBytes": 8484,
+        "envelopeBytes": 8560
+      }
+    },
+    {
+      "name": "Deploy hybrid account",
+      "hash": "4de2f89181eafc3645a97ae99f588baa87558efed68ce4d380dbb2e5596b7230",
+      "ledger": 6345489,
+      "feeStroops": "1156565",
+      "resources": {
+        "instructions": 3777174,
+        "diskReadBytes": 0,
+        "writeBytes": 1612,
+        "envelopeBytes": 8264
+      }
+    },
+    {
+      "name": "Deposit",
+      "hash": "7abb51caf598cc80c7f1a6f5708f588cb427b59fd1241291404a8717a5e56753",
+      "ledger": 6345491,
+      "feeStroops": "682470",
+      "resources": {
+        "instructions": 242286,
+        "diskReadBytes": 144,
+        "writeBytes": 368,
+        "envelopeBytes": 660
+      }
+    },
+    {
+      "name": "Spend with both signatures",
+      "hash": "833b5d0e10ea81230105b31446273a50962ae3e4f27baddff03cf114be697c00",
+      "ledger": 6345493,
+      "feeStroops": "15982",
+      "resources": {
+        "instructions": 3412604,
+        "diskReadBytes": 144,
+        "writeBytes": 440,
+        "envelopeBytes": 3424
+      }
+    },
+    {
+      "name": "Rotate both signers",
+      "hash": "d92d71c7db3075ee3e26976d99965ea2e7760df6235c4f4d1b188c359a75e191",
+      "ledger": 6345495,
+      "feeStroops": "947481",
+      "resources": {
+        "instructions": 9916855,
+        "diskReadBytes": 0,
+        "writeBytes": 2964,
+        "envelopeBytes": 17728
+      }
+    },
+    {
+      "name": "Spend with both successors",
+      "hash": "77b760b60137799af6325541cb3632463ef706e6ab81f0a4ae1b5ddc282b6a3a",
+      "ledger": 6345497,
+      "feeStroops": "21629",
+      "resources": {
+        "instructions": 6195570,
+        "diskReadBytes": 144,
+        "writeBytes": 440,
+        "envelopeBytes": 5632
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "Ed25519 only cannot spend",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "ledger": 6345491
+    },
+    {
+      "name": "ML-DSA only cannot spend",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "ledger": 6345491
+    },
+    {
+      "name": "Wrong Ed25519 key cannot spend",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "ledger": 6345491
+    },
+    {
+      "name": "ML-DSA only cannot rotate",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "ledger": 6345493
+    },
+    {
+      "name": "Ed25519 only cannot rotate",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "ledger": 6345493
+    },
+    {
+      "name": "Invalid successor Ed25519 proof",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Crypto, InvalidInput)",
+      "ledger": 6345493
+    },
+    {
+      "name": "Retired Ed25519 with current ML-DSA",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "ledger": 6345495
+    },
+    {
+      "name": "Retired ML-DSA with current Ed25519",
+      "source": "enforced_rpc_simulation",
+      "result": "rejected",
+      "error": "HostError: Error(Auth, InvalidAction)",
+      "ledger": 6345495
+    }
+  ],
+  "before": {
+    "epoch": 0,
+    "balance": "9990000",
+    "ledger": 6345493
+  },
+  "after": {
+    "epoch": 1,
+    "balance": "9990000",
+    "ledger": 6345495
+  },
+  "completedAt": "2026-12-20T07:19:03.218Z",
+  "failure": null
+}

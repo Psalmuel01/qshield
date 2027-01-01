@@ -14,6 +14,7 @@ export type Preview = {action: string; source: string; feeStroops: string; expir
 export type Review = (preview: Preview) => Promise<boolean>;
 export type PendingTransaction = {hash: string; expiresAt: number; recordedAt: number};
 export type Journal = (hash: string, pending: PendingTransaction) => Promise<void>;
+export type ContractAuthorization = {key: KeyMaterial; epoch: number; sign?: (payload: Uint8Array) => xdr.ScVal};
 export function deploymentAddress(source: string, salt: Uint8Array) {
   const contractIdPreimage = xdr.ContractIdPreimage.contractIdPreimageFromAddress(
     new xdr.ContractIdPreimageFromAddress({address:new Address(source).toScAddress(),salt}),
@@ -77,11 +78,14 @@ export class QShieldClient {
     if (!rpc.Api.isSimulationSuccess(result) || rpc.Api.isSimulationRestore(result)) throw Error('RPC simulation failed');
     return result;
   }
-  async prepare(source: string, operation: xdr.Operation, authorization?: {key: KeyMaterial; epoch: number; approve: () => Promise<boolean>}) {
+  async prepare(source: string, operation: xdr.Operation, authorization?: ContractAuthorization & {approve: () => Promise<boolean>}) {
     await this.verifyNetwork();
     let tx = await this.build(source,operation);
     let simulation = await this.server.simulateTransaction(tx);
     if (!rpc.Api.isSimulationSuccess(simulation) || rpc.Api.isSimulationRestore(simulation)) throw Error('Initial transaction simulation failed');
+    if (!authorization && (simulation.result?.auth ?? []).some(entry=>entry.credentials.type!=='sorobanCredentialsSourceAccount')) {
+      throw Error('Unexpected extra contract authorization for a source-only operation');
+    }
     if (authorization) {
       const {key,epoch} = authorization;
       requireValidatedKey(key);
@@ -96,7 +100,7 @@ export class QShieldClient {
       }
       if (!(await authorization.approve())) throw Error('Contract authorization cancelled');
       const signed = await authorizeEntry(entry, async (_preimage,payload) => ({
-        signatureScVal:signAuth(key.account,epoch,payload,key.secretKey,keyAlgorithm(key.publicKey)),
+        signatureScVal:authorization.sign?.(payload) ?? signAuth(key.account,epoch,payload,key.secretKey,keyAlgorithm(key.publicKey)),
       }),simulation.latestLedger+30,NETWORK,key.account);
       if (operation.body.type !== 'invokeHostFunction') throw Error('Expected a contract invocation');
       const hostFunction = operation.body.invokeHostFunctionOp.hostFunction;
@@ -121,7 +125,7 @@ export class QShieldClient {
     }
     return receipt;
   }
-  async execute(wallet: Wallet, op: xdr.Operation, action: string, review: Review, journal: Journal, auth?: {key: KeyMaterial;epoch:number}) {
+  async execute(wallet: Wallet, op: xdr.Operation, action: string, review: Review, journal: Journal, auth?: ContractAuthorization) {
     const unsigned = await this.prepare(wallet.address,op,auth && {...auth,approve:()=>review({
       action:`Authorize the contract invocation: ${action}`,source:wallet.address,
       feeStroops:'Pending signed simulation',expiresAt:'30 ledgers from simulation',hash:'Pending final assembly',
@@ -144,18 +148,15 @@ export class QShieldClient {
     if (Date.now() >= expiry*1000) throw Error('Transaction expired before submission');
     await journal(transactionHash,{hash:transactionHash,expiresAt:expiry,recordedAt:Math.floor(Date.now()/1000)});
     try {
-      const sent = await this.server.sendTransaction(signed);
-      if (sent.status === 'ERROR' || sent.status === 'TRY_AGAIN_LATER') throw Error(sent.status);
-      for (let attempt=0;attempt<35;attempt++) {
-        const receipt=await this.status(transactionHash);
-        if (receipt.status !== 'NOT_FOUND') return receipt;
-        await new Promise(resolve=>setTimeout(resolve,1500));
-      }
+      await this.server.sendTransaction(signed);
     } catch {
-      // A transport error can occur after submission. Query the same hash before building another envelope.
+      // A lost response does not tell us whether the RPC accepted the envelope.
     }
-    const receipt=await this.status(transactionHash).catch(()=>null);
-    if (receipt && receipt.status !== 'NOT_FOUND') return receipt;
+    for (let attempt=0;attempt<35;attempt++) {
+      const receipt=await this.status(transactionHash).catch(()=>null);
+      if (receipt && receipt.status !== 'NOT_FOUND') return receipt;
+      await new Promise(resolve=>setTimeout(resolve,1500));
+    }
     throw Error(`Outcome unknown. Check transaction ${transactionHash} before creating a replacement.`);
   }
   deploy(wallet: Wallet, key: KeyMaterial, salt: Uint8Array, review: Review, journal: Journal) {

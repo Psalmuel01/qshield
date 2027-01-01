@@ -1,3 +1,4 @@
+import {Keypair} from '@stellar/stellar-sdk';
 import {performance} from 'node:perf_hooks';
 import {ml_dsa44,ml_dsa65,ml_dsa87} from '@noble/post-quantum/ml-dsa.js';
 import {readFile} from 'node:fs/promises';
@@ -23,8 +24,19 @@ for (const [algorithm,implementation] of algorithms) {
   } finally {key.secretKey.fill(0);}
   localMeasurements.push({algorithm,publicKeyBytes:key.publicKey.length,signatureBytes,samples});
 }
+const ed=Keypair.random();
+const edSamples=[];
+for(let sample=0;sample<20;sample++){
+  const start=performance.now();
+  const signature=ed.sign(message);
+  const signMs=performance.now()-start;
+  const verifyStart=performance.now();
+  if(!ed.verify(message,signature))throw Error('Ed25519 benchmark verification failed');
+  if(sample>=3)edSamples.push({signMs,verifyMs:performance.now()-verifyStart});
+}
+localMeasurements.unshift({algorithm:'Ed25519',publicKeyBytes:32,signatureBytes:64,samples:edSamples});
 const report=JSON.parse(await readFile(process.argv[2]??'reports/latest.json','utf8'));
 console.log(JSON.stringify({runtime:process.version,platform:process.platform,arch:process.arch,localMeasurements,
-  networkAlgorithm:'ML-DSA-65',networkMeasurements:report.resourceObservations,confirmedFees:report.transactions.map(
+  networkAlgorithms:[report.beforeRotation?.policy?.value?.algorithm,report.afterRotation?.policy?.value?.algorithm],networkMeasurements:report.resourceObservations,confirmedFees:report.transactions.map(
     (tx:{name:string;actualFeeStroops:string})=>({name:tx.name,stroops:tx.actualFeeStroops})),
   limits:'Local implementation timings do not measure Soroban resource feasibility. Host memory was not reported.'},null,2));

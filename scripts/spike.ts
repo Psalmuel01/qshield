@@ -139,6 +139,13 @@ try {
     if (!(error instanceof Error) || error.message!=='Transaction cancelled') throw error;
     report.checks.push({name:'declined-deposit',outcome:'rejected',source:'sdk_review'});
   }
+  try {
+    await client.deposit(wallet,{...active,account:'invalid-destination'},10000n,review,journal);
+    throw Error('Invalid destination unexpectedly reached approval');
+  } catch(error) {
+    if (!(error instanceof Error)||!error.message.includes('Import and unlock')) throw error;
+    report.checks.push({name:'unverified-invalid-deposit-destination',source:'sdk_validation',outcome:'rejected'});
+  }
   await expectRejected('insufficient-deposit',new Contract(NATIVE_ASSET).call('transfer',new Address(wallet.address).toScVal(),
     new Address(account).toScVal(),nativeToScVal(9223372036854775807n,{type:'i128'})));
   await confirm('Deposit test XLM',client.deposit(wallet,active,10000000n,review,journal));
@@ -192,6 +199,24 @@ try {
   // Simulate a fresh envelope carrying the already consumed account authorization.
   await expectRejected('reused-address-authorization',successorReceipt.envelopeXdr.v1.tx.operations[0]);
   report.checks.push({name:'successor-key-spend',outcome:'confirmed'});
+  if (process.env.QSHIELD_TEST_INTERRUPTED_BROADCAST === '1') {
+    const source = client.server;
+    const original = source.sendTransaction.bind(source);
+    let sends=0;
+    source.sendTransaction=async tx=>{
+      sends++;
+      const result=await original(tx);
+      if (result.status!=='PENDING' && result.status!=='DUPLICATE') throw Error('Broadcast was not accepted');
+      throw Error('Fixture drops the accepted broadcast response');
+    };
+    try {
+      const recovered=await client.spend(wallet,successor,wallet.address,10000n,review,journal);
+      if (recovered.status!=='SUCCESS'||sends!==1||report.pendingHash!==recovered.txHash) throw Error('Recovery failed to resolve the original journaled hash');
+      report.checks.push({name:'interrupted-broadcast-recovery',source:'ledger',outcome:'confirmed',
+        hash:recovered.txHash,ledger:recovered.ledger,broadcasts:sends});
+      delete report.pendingHash;
+    } finally {source.sendTransaction=original;}
+  }
   report.completedAt=new Date().toISOString();
   await save();
 } catch (error) {

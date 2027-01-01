@@ -4,77 +4,152 @@
   "arch": "arm64",
   "localMeasurements": [
     {
+      "algorithm": "Ed25519",
+      "publicKeyBytes": 32,
+      "signatureBytes": 64,
+      "samples": [
+        {
+          "signMs": 0.4773329999998168,
+          "verifyMs": 1.231416999999965
+        },
+        {
+          "signMs": 0.47499999999990905,
+          "verifyMs": 1.3558330000000751
+        },
+        {
+          "signMs": 0.46120799999971496,
+          "verifyMs": 1.2276670000001104
+        },
+        {
+          "signMs": 0.45737499999995634,
+          "verifyMs": 1.6931249999997817
+        },
+        {
+          "signMs": 0.4776249999999891,
+          "verifyMs": 1.2644999999997708
+        },
+        {
+          "signMs": 0.4708330000003116,
+          "verifyMs": 1.3975000000000364
+        },
+        {
+          "signMs": 0.466291000000183,
+          "verifyMs": 1.2273749999999382
+        },
+        {
+          "signMs": 0.455000000000382,
+          "verifyMs": 1.2113749999998618
+        },
+        {
+          "signMs": 0.4515000000001237,
+          "verifyMs": 1.4283339999997224
+        },
+        {
+          "signMs": 0.46658300000035524,
+          "verifyMs": 1.2139999999999418
+        },
+        {
+          "signMs": 0.4528330000002825,
+          "verifyMs": 1.2107919999998558
+        },
+        {
+          "signMs": 0.4544999999998254,
+          "verifyMs": 1.2048339999996642
+        },
+        {
+          "signMs": 0.4517499999997199,
+          "verifyMs": 1.1476670000001832
+        },
+        {
+          "signMs": 0.45145800000000236,
+          "verifyMs": 1.1484169999998812
+        },
+        {
+          "signMs": 0.4649580000000242,
+          "verifyMs": 1.3602919999998448
+        },
+        {
+          "signMs": 0.456166999999823,
+          "verifyMs": 1.1738749999999527
+        },
+        {
+          "signMs": 0.45979199999965203,
+          "verifyMs": 1.1588329999999587
+        }
+      ]
+    },
+    {
       "algorithm": "ML-DSA-44",
       "publicKeyBytes": 1312,
       "signatureBytes": 2420,
       "samples": [
         {
-          "signMs": 6.642832999999996,
-          "verifyMs": 2.4042089999999803
+          "signMs": 11.268708999999944,
+          "verifyMs": 2.8799999999999955
         },
         {
-          "signMs": 6.613375000000019,
-          "verifyMs": 1.9837080000000071
+          "signMs": 5.332583,
+          "verifyMs": 2.788084000000026
         },
         {
-          "signMs": 4.029375000000016,
-          "verifyMs": 2.212416999999988
+          "signMs": 8.21854200000007,
+          "verifyMs": 2.7975830000000315
         },
         {
-          "signMs": 4.001707999999979,
-          "verifyMs": 1.9995409999999936
+          "signMs": 7.489999999999895,
+          "verifyMs": 2.8002910000000156
         },
         {
-          "signMs": 7.32370899999998,
-          "verifyMs": 1.8846249999999998
+          "signMs": 13.352207999999905,
+          "verifyMs": 2.8344170000000304
         },
         {
-          "signMs": 3.7162919999999815,
-          "verifyMs": 1.902249999999981
+          "signMs": 30.524040999999897,
+          "verifyMs": 2.767417000000023
         },
         {
-          "signMs": 9.873250000000013,
-          "verifyMs": 2.171875
+          "signMs": 12.09091699999999,
+          "verifyMs": 2.840000000000032
         },
         {
-          "signMs": 7.872374999999977,
-          "verifyMs": 1.9627500000000282
+          "signMs": 14.069749999999999,
+          "verifyMs": 2.7953750000000355
         },
         {
-          "signMs": 3.6513329999999655,
-          "verifyMs": 1.7080419999999776
+          "signMs": 9.617624999999975,
+          "verifyMs": 2.8881249999999454
         },
         {
-          "signMs": 3.7580409999999915,
-          "verifyMs": 1.9810420000000022
+          "signMs": 7.217249999999922,
+          "verifyMs": 2.8200420000000577
         },
         {
-          "signMs": 12.094583999999998,
-          "verifyMs": 2.041291000000001
+          "signMs": 5.341417000000092,
+          "verifyMs": 2.850917000000095
         },
         {
-          "signMs": 3.929583999999977,
-          "verifyMs": 1.8439170000000331
+          "signMs": 30.444917000000032,
+          "verifyMs": 2.893374999999992
         },
         {
-          "signMs": 6.269999999999982,
-          "verifyMs": 1.9694579999999746
+          "signMs": 14.203166999999894,
+          "verifyMs": 2.9332500000000437
         },
         {
-          "signMs": 4.701292000000024,
-          "verifyMs": 1.646874999999966
+          "signMs": 11.827332999999953,
+          "verifyMs": 2.7866659999999683
         },
         {
-          "signMs": 3.223874999999964,
-          "verifyMs": 1.7074999999999818
+          "signMs": 11.197832999999946,
+          "verifyMs": 2.905666999999994
         },
         {
-          "signMs": 7.565417000000025,
-          "verifyMs": 1.7418749999999932
+          "signMs": 11.932999999999879,
+          "verifyMs": 2.7905840000000808
         },
         {
-          "signMs": 7.707749999999976,
-          "verifyMs": 1.701417000000049
+          "signMs": 7.319958000000042,
+          "verifyMs": 2.826665999999932
         }
       ]
     },
@@ -84,72 +159,72 @@
       "signatureBytes": 3309,
       "samples": [
         {
-          "signMs": 17.147917000000007,
-          "verifyMs": 3.1385420000000295
+          "signMs": 32.289374999999836,
+          "verifyMs": 4.404999999999973
         },
         {
-          "signMs": 5.129625000000033,
-          "verifyMs": 2.7606250000000045
+          "signMs": 11.186333000000104,
+          "verifyMs": 4.377165999999988
         },
         {
-          "signMs": 12.609208999999964,
-          "verifyMs": 2.609375
+          "signMs": 22.02458300000012,
+          "verifyMs": 4.350958999999875
         },
         {
-          "signMs": 9,
-          "verifyMs": 2.58966700000002
+          "signMs": 13.668792000000167,
+          "verifyMs": 4.37700000000018
         },
         {
-          "signMs": 24.444084000000032,
-          "verifyMs": 3.1362909999999715
+          "signMs": 22.805165999999872,
+          "verifyMs": 4.382250000000113
         },
         {
-          "signMs": 7.199665999999979,
-          "verifyMs": 3.3121250000000373
+          "signMs": 10.564624999999978,
+          "verifyMs": 4.453167000000121
         },
         {
-          "signMs": 8.552750000000003,
-          "verifyMs": 2.682583999999963
+          "signMs": 15.709042000000181,
+          "verifyMs": 4.377457999999933
         },
         {
-          "signMs": 6.742124999999987,
-          "verifyMs": 2.811290999999983
+          "signMs": 42.261208000000124,
+          "verifyMs": 4.704583999999841
         },
         {
-          "signMs": 13.22912500000001,
-          "verifyMs": 2.4558339999999816
+          "signMs": 19.403458,
+          "verifyMs": 4.606875000000173
         },
         {
-          "signMs": 8.62333300000006,
-          "verifyMs": 2.6902919999999995
+          "signMs": 32.28670799999986,
+          "verifyMs": 4.355249999999842
         },
         {
-          "signMs": 41.880166999999915,
-          "verifyMs": 2.692916999999966
+          "signMs": 21.679333999999926,
+          "verifyMs": 4.525208999999904
         },
         {
-          "signMs": 4.948667,
-          "verifyMs": 2.7417500000000246
+          "signMs": 20.556125000000065,
+          "verifyMs": 4.318000000000211
         },
         {
-          "signMs": 4.745792000000051,
-          "verifyMs": 2.459957999999915
+          "signMs": 17.15625,
+          "verifyMs": 4.5742089999998825
         },
         {
-          "signMs": 4.672749999999951,
-          "verifyMs": 2.636875000000032
+          "signMs": 26.638958000000002,
+          "verifyMs": 4.465124999999944
         },
         {
-          "signMs": 20.58695799999998,
-          "verifyMs": 2.553083000000015
+          "signMs": 22.08229099999994,
+          "verifyMs": 4.310709000000088
         },
         {
-          "signMs": 22.318916999999942,
-          "verifyMs": 2.7574160000000347
+          "signMs": 38.68783399999984,
+          "verifyMs": 4.548083000000133
         },
         {
-          "signMs": 31.19283400000006,
-          "verifyMs": 2.722500000000082
+          "signMs": 20.957000000000107,
+          "verifyMs": 4.547166999999945
         }
       ]
     },
@@ -159,93 +234,96 @@
       "signatureBytes": 4627,
       "samples": [
         {
-          "signMs": 15.81574999999998,
-          "verifyMs": 4.001249999999914
+          "signMs": 11.47808299999997,
+          "verifyMs": 6.90887500000008
         },
         {
-          "signMs": 9.640375000000063,
-          "verifyMs": 4.241375000000062
+          "signMs": 15.471457999999984,
+          "verifyMs": 6.858083000000079
         },
         {
-          "signMs": 9.513000000000034,
-          "verifyMs": 4.146749999999997
+          "signMs": 34.302791999999954,
+          "verifyMs": 6.96654199999989
         },
         {
-          "signMs": 11.296917000000008,
-          "verifyMs": 4.315334000000007
+          "signMs": 22.088707999999997,
+          "verifyMs": 6.9503749999998945
         },
         {
-          "signMs": 6.973792000000003,
-          "verifyMs": 4.310624999999959
+          "signMs": 43.20554199999992,
+          "verifyMs": 6.796540999999934
         },
         {
-          "signMs": 36.494249999999965,
-          "verifyMs": 4.190040999999951
+          "signMs": 31.75808300000017,
+          "verifyMs": 6.979833000000099
         },
         {
-          "signMs": 9.751041999999984,
-          "verifyMs": 3.9582080000000133
+          "signMs": 11.72683300000017,
+          "verifyMs": 6.914499999999862
         },
         {
-          "signMs": 6.837207999999919,
-          "verifyMs": 4.3816249999999854
+          "signMs": 22.639250000000175,
+          "verifyMs": 7.000042000000121
         },
         {
-          "signMs": 12.620999999999981,
-          "verifyMs": 4.2399580000000014
+          "signMs": 41.942374999999856,
+          "verifyMs": 6.921957999999904
         },
         {
-          "signMs": 6.576792000000069,
-          "verifyMs": 4.159833000000049
+          "signMs": 32.625249999999824,
+          "verifyMs": 7.068250000000035
         },
         {
-          "signMs": 16.601374999999962,
-          "verifyMs": 4.266583999999966
+          "signMs": 11.679125000000113,
+          "verifyMs": 6.840958999999657
         },
         {
-          "signMs": 22.516833999999903,
-          "verifyMs": 4.386792000000014
+          "signMs": 16.718083000000206,
+          "verifyMs": 6.936208000000079
         },
         {
-          "signMs": 12.263874999999985,
-          "verifyMs": 4.2003330000000005
+          "signMs": 29.62854200000038,
+          "verifyMs": 7.023125000000164
         },
         {
-          "signMs": 19.319458000000054,
-          "verifyMs": 4.21808400000009
+          "signMs": 41.21458299999995,
+          "verifyMs": 6.974749999999858
         },
         {
-          "signMs": 13.324416000000042,
-          "verifyMs": 3.9107500000000073
+          "signMs": 11.649417000000085,
+          "verifyMs": 7.063625000000229
         },
         {
-          "signMs": 6.817667000000029,
-          "verifyMs": 4.786292000000003
+          "signMs": 31.975334000000203,
+          "verifyMs": 7.021957999999813
         },
         {
-          "signMs": 9.76908299999991,
-          "verifyMs": 4.208833000000141
+          "signMs": 11.651417000000038,
+          "verifyMs": 6.958208000000013
         }
       ]
     }
   ],
-  "networkAlgorithm": "ML-DSA-65",
+  "networkAlgorithms": [
+    "ML-DSA-44",
+    "ML-DSA-87"
+  ],
   "networkMeasurements": [
     {
       "name": "Upload contract",
       "source": "assembled_envelope",
-      "instructions": 8031885,
+      "instructions": 7874956,
       "diskReadBytes": 0,
-      "writeBytes": 0,
-      "envelopeBytes": 8080
+      "writeBytes": 8152,
+      "envelopeBytes": 8228
     },
     {
       "name": "Deploy account",
       "source": "assembled_envelope",
-      "instructions": 4118442,
+      "instructions": 2996037,
       "diskReadBytes": 0,
-      "writeBytes": 2188,
-      "envelopeBytes": 11104
+      "writeBytes": 1548,
+      "envelopeBytes": 8040
     },
     {
       "name": "Deposit test XLM",
@@ -258,52 +336,52 @@
     {
       "name": "Active-key spend",
       "source": "assembled_envelope",
-      "instructions": 3673028,
+      "instructions": 2629238,
       "diskReadBytes": 144,
       "writeBytes": 440,
-      "envelopeBytes": 4224
+      "envelopeBytes": 3332
     },
     {
       "name": "Rotate signing key",
       "source": "assembled_envelope",
-      "instructions": 7420954,
+      "instructions": 8334250,
       "diskReadBytes": 0,
-      "writeBytes": 2260,
-      "envelopeBytes": 14392
+      "writeBytes": 2900,
+      "envelopeBytes": 17412
     },
     {
       "name": "Successor-key spend",
       "source": "assembled_envelope",
-      "instructions": 3673028,
+      "instructions": 5412203,
       "diskReadBytes": 144,
       "writeBytes": 440,
-      "envelopeBytes": 4224
+      "envelopeBytes": 5540
     }
   ],
   "confirmedFees": [
     {
       "name": "Upload contract",
-      "stroops": "20973"
+      "stroops": "25977"
     },
     {
       "name": "Deploy account",
-      "stroops": "1564636"
+      "stroops": "1109467"
     },
     {
       "name": "Deposit test XLM",
-      "stroops": "680977"
+      "stroops": "681630"
     },
     {
       "name": "Active-key spend",
-      "stroops": "17803"
+      "stroops": "15546"
     },
     {
       "name": "Rotate signing key",
-      "stroops": "39533"
+      "stroops": "945357"
     },
     {
       "name": "Successor-key spend",
-      "stroops": "17803"
+      "stroops": "21194"
     }
   ],
   "limits": "Local implementation timings do not measure Soroban resource feasibility. Host memory was not reported."

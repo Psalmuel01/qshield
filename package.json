@@ -8,9 +8,10 @@
     "test": "node --import tsx --test packages/sdk/src/*.test.ts",
     "build:contract": "stellar contract build --manifest-path contracts/qshield-account/Cargo.toml",
     "inspect": "tsx scripts/inspect.ts",
-    "dev": "tsx scripts/web.ts",
-    "start": "tsx scripts/web.ts",
+    "dev": "tsx scripts/serve.ts",
+    "start": "tsx scripts/serve.ts",
     "build": "node --import tsx scripts/build.ts",
+    "build:vercel": "npm run build && node --import tsx scripts/build-vercel.ts",
     "start:production": "QSHIELD_WEB_ROOT=dist/apps/web node dist/server.mjs",
     "test:ui": "node --import tsx scripts/ui-smoke.ts",
     "lint": "node --check apps/web/app.js && tsc --noEmit",
@@ -19,7 +20,8 @@
     "verify:evidence": "node --import tsx scripts/verify-evidence.ts",
     "predev": "npm run build",
     "bench": "node --import tsx scripts/bench.ts",
-    "test:ui:wallet": "node --import tsx scripts/ui-wallet-test.ts"
+    "test:ui:wallet": "node --import tsx scripts/ui-wallet-test.ts",
+    "test:hybrid:testnet": "node --import tsx scripts/hybrid-testnet.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "5.3.1",

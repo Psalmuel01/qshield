@@ -6,6 +6,7 @@ use soroban_sdk::{
     xdr::ToXdr,
     Address, Bytes, BytesN, Env, String, Symbol, TryFromVal, Vec,
 };
+#[cfg(not(feature = "hybrid"))]
 #[contract]
 pub struct Account;
 #[contracttype]
@@ -70,6 +71,7 @@ fn verify(e: &Env, key: &Bytes, message: &Bytes, sig: &Bytes, domain: &[u8]) -> 
     }
     Ok(())
 }
+#[cfg(not(feature = "hybrid"))]
 #[contractimpl]
 impl Account {
     pub fn __constructor(
@@ -154,6 +156,7 @@ impl Account {
         e.storage().instance().extend_ttl(10000, 100000);
     }
 }
+#[cfg(not(feature = "hybrid"))]
 #[contractimpl]
 impl CustomAccountInterface for Account {
     type Signature = Signature;
@@ -209,5 +212,7 @@ impl CustomAccountInterface for Account {
     }
 }
 
-#[cfg(test)]
+#[cfg(feature = "hybrid")]
+mod hybrid;
+#[cfg(all(test, not(feature = "hybrid")))]
 mod test;
