@@ -1,5 +1,12 @@
 # QShield implementation status
 
+## January 1 submission check
+
+- A fresh ML-DSA-44 → ML-DSA-87 Testnet run preserved contract `CBWGPFXXI2LXQJYVZDH4SUDZSZZL6544ZHACF7QRDXZBFZUDTE3WDOJN`. It confirmed spends before and after rotation. A fresh retired-key authorization was rejected by enforced RPC simulation. `reports/latest.json` records the run and `reports/verification-2027-01-01.json` independently verified all six receipts on January 1.
+- Before the refresh, the December primary receipts were unavailable through the configured RPC, while its current account state was observable. The December reports remain useful as dated observations.
+- The original Railway domain returns 404. Railway rejected redeployment because the trial expired, and Vercel requires a signed-in account for this deployment. A public demo URL, installed Freighter walkthrough and final video remain release gates.
+- Open PRD work includes the remaining T09 token/target/context cases, T12 nested and delegated contexts, and T20 reset handling evidence. P1-04 is the optional OpenZeppelin adapter. The PRD also targets three external testers or a documented mentor review.
+
 The current Testnet release accepts a single registered key in ML-DSA-44, ML-DSA-65 or ML-DSA-87. Testnet confirmed complete 44 → 87 and 87 → 65 transitions. The browser UI also confirmed deployment, deposit, two spends and rotation with a disposable outer-envelope signer.
 
 ## PRD acceptance map
@@ -14,7 +21,7 @@ The current Testnet release accepts a single registered key in ML-DSA-44, ML-DSA
 | P0-06 key and parameter rotation | Verified | Native current-policy approval and successor possession. Both cross-parameter runs retained the C-address and 0.9990000 XLM balance around rotation and advanced epoch from 0 to 1. |
 | P0-07 rejection matrix | Verified for headline path, additional cases tracked below | Real signed spends before and after rotation. Retired-key rejection, stale epoch, expired authorization, tampered amount and used nonce tested in enforced RPC. The expanded run also rejected wrong-network/account signatures, empty contract signatures, wrong parameter signatures, fee-source-only spends, unauthorized rotation and invalid candidate proofs. |
 | P0-08 SDK, CLI, evidence and measurements | Substantial | Independent operations, verified intent and policy, bounded expiry, pending-hash journal and recovery, versioned JSON and independent receipt verification of WASM upload, constructor key, rotation epoch and successor key, confirmed fees and ledger numbers. Measured charged fees, request size and resource limits. RPC exposed no host-memory figure. |
-| P0-09 web and release | Public candidate, manual wallet gate open | Public HTTPS frontend, release branch CI, clean public clone, deployment manifest and demo recording are available. External feedback and a real Freighter approval run remain open. |
+| P0-09 web and release | Hosting and manual wallet gates open | The HTTPS candidate was verified in December and needs redeployment. Release branch CI, a clean public clone, the deployment manifest, and a short walkthrough have been verified. External feedback and a real Freighter approval run remain open. |
 | P1-02 encrypted key backup | Verified | Web Crypto AES-GCM/PBKDF2, authenticated parameter set and deployment salt, legacy 65 import, wrong-password and metadata-tampering controls. Browser deployed from an imported backup in a fresh context and spent using the successor backup in another fresh context. |
 | P1-03 parameter comparison | Verified | All three parameter sets have confirmed native spend receipts and local benchmark samples. Reports include Testnet explorer links and downloadable evidence. |
 | P1-01 hybrid | Verified on Testnet, separate CLI reference | Both keys required for spends and rotation. Both successor proofs checked, with eight negative RPC controls. Browser wallet remains on the existing ML-DSA-only executable. |
@@ -24,7 +31,7 @@ The current Testnet release accepts a single registered key in ML-DSA-44, ML-DSA
 
 - Contract `CBJIBTOCVA3RHVBK5DWOSYQAFUHQM5QTZE3Z3XASIR7SSC6QBKWNBCKY`.
 - WASM SHA-256 `694bf61f48722e7854d0209316ffe0d1207a198232e3a93b96d5b294b576ea86`.
-- `reports/latest.json` documents 44 → 87. `reports/mldsa87-to-65.json` documents 87 → 65.
+- `reports/mldsa44-to-87.json` documents the December 44 → 87 run. `reports/mldsa87-to-65.json` documents 87 → 65. The January 44 → 87 run is in `reports/latest.json`.
 - `reports/verification.json` and `reports/verification-mldsa87-to-65.json` record twelve independently rechecked confirmed transactions and live policy.
 - `reports/browser-wallet-fixture.json` records five confirmed browser transactions. After rotation, the browser rejected the retired backup before signing and restored the successor in a fresh context. The test substitutes only the disposable outer signer. It does not exercise the Freighter extension.
 - `deployments/testnet.json` records exact hashes and ledgers. The previous release remains inspectable and existing ML-DSA-65 backups remain importable.
