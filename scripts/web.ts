@@ -1,4 +1,4 @@
-import {createServer} from 'node:http';
+import type {IncomingMessage, ServerResponse} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {StrKey} from '@stellar/stellar-sdk';
@@ -6,8 +6,6 @@ import {hex} from '../packages/sdk/src/encoding.ts';
 import {verifyEvidence} from '../packages/sdk/src/evidence.ts';
 import {clientForAccount,TESTNET_RELEASE,TESTNET_PREVIOUS_RELEASE} from '../packages/sdk/src/releases.ts';
 import {inspect} from '../packages/sdk/src/scan.ts';
-const port=Number(process.env.PORT??3000);
-const webRoot=process.env.QSHIELD_WEB_ROOT??'apps/web';
 const docs:Record<string,string>={readme:'README.md',security:'docs/SECURITY.md',integration:'docs/INTEGRATION.md',architecture:'docs/ARCHITECTURE.md',benchmarks:'docs/BENCHMARKS.md',freighter:'docs/FREIGHTER.md',submission:'docs/SUBMISSION.md',status:'STATUS.md',contract:'contracts/qshield-account/src/lib.rs',manifest:'deployments/testnet.json'};
 const page=(path:string)=>['/','/app','/app/lab','/app/inspect','/app/create','/app/manage','/app/account','/app/transition','/app/evidence','/app/account/transition','/app/account/evidence','/docs','/security'].includes(path)||/^\/app\/account\/C[A-Z2-7]{55}(\/(transition|evidence))?$/.test(path);
 async function spendBenchmarks() {
@@ -28,11 +26,11 @@ async function spendBenchmarks() {
  }
  return [...observations.values()].sort((a,b)=>a.algorithm.localeCompare(b.algorithm));
 }
-createServer(async(req,res)=>{
+export async function handleRequest(req:IncomingMessage,res:ServerResponse,url=new URL(req.url??'/','http://localhost')){
+ const webRoot=process.env.QSHIELD_WEB_ROOT??'apps/web';
  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self' https://soroban-testnet.stellar.org; img-src 'self'; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
  try{
- const url=new URL(req.url??'/',`http://localhost:${port}`);
  if(req.method!=='GET'){res.writeHead(405);res.end();return;}
  if(url.pathname==='/api/health'){
    res.setHeader('Content-Type','application/json');
@@ -99,4 +97,4 @@ createServer(async(req,res)=>{
  else {file=webRoot+'/index.html';if(!page(url.pathname))res.statusCode=404;}
  res.setHeader('Content-Type',type);res.end(await readFile(file));
  }catch(error){res.writeHead(400,{'Content-Type':'application/json'});res.end(JSON.stringify({error:error instanceof Error?error.message:'Request failed'}));}
-}).listen(port,process.env.HOST??'127.0.0.1',()=>console.log(`QShield: http://localhost:${port}`));
+}

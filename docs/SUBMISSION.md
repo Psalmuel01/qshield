@@ -3,7 +3,7 @@
 **Project name** QShield  
 **Network** Stellar Testnet  
 **Source** https://github.com/Psalmuel01/qshield  
-**Hosted frontend** Add the replacement public URL after the health, wallet and evidence checks pass. The previous Railway URL is offline.
+**Hosted frontend** https://qshield-beta.vercel.app
 
 **Release source** https://github.com/Psalmuel01/qshield/tree/release/competitive
 

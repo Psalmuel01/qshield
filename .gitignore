@@ -9,6 +9,7 @@ contracts/target/
 .tools/
 
 dist/
+/.vercel/
 /output/
 /playwright-report/
 /test-results/
