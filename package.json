@@ -34,8 +34,8 @@
   "devDependencies": {
     "@playwright/test": "1.58.2",
     "@types/node": "22.19.3",
-    "esbuild": "0.27.7",
-    "tsx": "4.21.0",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.18",
     "typescript": "5.9.3"
   },
   "engines": {
@@ -44,6 +44,7 @@
   "overrides": {
     "@stellar/freighter-api": {
       "semver": "7.8.6"
-    }
+    },
+    "axios": "1.22.0"
   }
 }

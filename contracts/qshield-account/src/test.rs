@@ -235,3 +235,117 @@ fn touching_ttl_extends_instance_lifetime_without_changing_policy() {
     assert_eq!(renewed.epoch, original.epoch);
     assert_eq!(renewed.asset, original.asset);
 }
+
+#[contract]
+struct RelayFixture;
+
+#[contractimpl]
+impl RelayFixture {
+    pub fn forward(env: Env, from: Address, asset: Address, to: Address, amount: i128) {
+        from.require_auth();
+        env.invoke_contract::<()>(
+            &asset,
+            &Symbol::new(&env, "transfer"),
+            (from, to, amount).into_val(&env),
+        );
+    }
+}
+
+#[contract]
+struct AssetFixture;
+
+#[contractimpl]
+impl AssetFixture {
+    pub fn transfer(env: Env, from: Address, _to: Address, amount: i128) {
+        from.require_auth();
+        env.storage().instance().set(&0u32, &amount);
+    }
+
+    pub fn written(env: Env) -> i128 {
+        env.storage().instance().get(&0u32).unwrap_or(0)
+    }
+}
+
+#[test]
+fn nested_relay_with_fresh_signed_xdr_is_denied_without_a_state_write() {
+    use soroban_sdk::xdr::{
+        self, HashIdPreimage, HashIdPreimageSorobanAuthorizationWithAddress, InvokeContractArgs,
+        Limits, ScVal, SorobanAddressCredentials, SorobanAuthorizationEntry,
+        SorobanAuthorizedFunction, SorobanAuthorizedInvocation, SorobanCredentials, WriteXdr,
+    };
+
+    let (env, account, asset, signer) = fixture();
+    env.register_at(&asset, AssetFixture, ());
+    let relay = env.register(RelayFixture, ());
+    let recipient = Address::generate(&env);
+    let signed_args = |values: Vec<soroban_sdk::Val>| {
+        let args: soroban_sdk::Val = values.into_val(&env);
+        let ScVal::Vec(Some(items)) = ScVal::try_from_val(&env, &args).unwrap() else {
+            panic!("expected argument vector")
+        };
+        items.0
+    };
+    let call = |target: &Address, name: &str, args| SorobanAuthorizedInvocation {
+        function: SorobanAuthorizedFunction::ContractFn(InvokeContractArgs {
+            contract_address: target.try_into().unwrap(),
+            function_name: name.try_into().unwrap(),
+            args,
+        }),
+        sub_invocations: Default::default(),
+    };
+    let direct = call(
+        &asset,
+        "transfer",
+        signed_args((&account, &recipient, 1i128).into_val(&env)),
+    );
+    let mut nested = call(
+        &relay,
+        "forward",
+        signed_args((&account, &asset, &recipient, 1i128).into_val(&env)),
+    );
+    nested.sub_invocations = [direct.clone()].try_into().unwrap();
+    let authorize = |invocation: SorobanAuthorizedInvocation, nonce| {
+        let address: xdr::ScAddress = (&account).try_into().unwrap();
+        let expiration = env.ledger().sequence() + 10;
+        let preimage = HashIdPreimage::SorobanAuthorizationWithAddress(
+            HashIdPreimageSorobanAuthorizationWithAddress {
+                network_id: xdr::Hash(env.ledger().network_id().to_array()),
+                nonce,
+                signature_expiration_ledger: expiration,
+                address: address.clone(),
+                invocation: invocation.clone(),
+            },
+        );
+        let serialized = Bytes::from_slice(&env, &preimage.to_xdr(Limits::none()).unwrap());
+        let payload = env.crypto().sha256(&serialized).to_bytes();
+        let domain = b"qshield.auth.v1";
+        let message = env.as_contract(&account, || digest(&env, domain, 0, payload.into()));
+        let mut buffer = [0u8; 32];
+        message.copy_into_slice(&mut buffer);
+        let signed = signer.sign_deterministic(&buffer, domain).unwrap();
+        let signature = Signature {
+            epoch: 0,
+            pq_signature: BytesN::<3309>::from_array(&env, &signed.encode().into()).into(),
+        };
+        let signature: soroban_sdk::Val = signature.into_val(&env);
+        env.set_auths(&[SorobanAuthorizationEntry {
+            credentials: SorobanCredentials::AddressV2(SorobanAddressCredentials {
+                address,
+                nonce,
+                signature_expiration_ledger: expiration,
+                signature: ScVal::try_from_val(&env, &signature).unwrap(),
+            }),
+            root_invocation: invocation,
+        }]);
+    };
+    let native = AssetFixtureClient::new(&env, &asset);
+    authorize(nested, 1);
+    assert!(RelayFixtureClient::new(&env, &relay)
+        .try_forward(&account, &asset, &recipient, &1)
+        .is_err());
+    assert_eq!(native.written(), 0);
+    assert_eq!(AccountClient::new(&env, &account).policy().epoch, 0);
+    authorize(direct, 2);
+    native.transfer(&account, &recipient, &1);
+    assert_eq!(native.written(), 1);
+}
