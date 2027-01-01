@@ -4,12 +4,26 @@ import {createHash} from 'node:crypto';
 import {StrKey} from '@stellar/stellar-sdk';
 import {hex} from '../packages/sdk/src/encoding.ts';
 import {verifyEvidence} from '../packages/sdk/src/evidence.ts';
-import {clientForAccount,TESTNET_RELEASE,TESTNET_PREVIOUS_RELEASE} from '../packages/sdk/src/releases.ts';
+import {readContractExecutable,TESTNET_RELEASE,TESTNET_PREVIOUS_RELEASE} from '../packages/sdk/src/releases.ts';
+import {QShieldClient} from '../packages/sdk/src/client.ts';
 import {inspect} from '../packages/sdk/src/scan.ts';
 const docs:Record<string,string>={readme:'README.md',security:'docs/SECURITY.md',integration:'docs/INTEGRATION.md',architecture:'docs/ARCHITECTURE.md',benchmarks:'docs/BENCHMARKS.md',freighter:'docs/FREIGHTER.md',submission:'docs/SUBMISSION.md',status:'STATUS.md',contract:'contracts/qshield-account/src/lib.rs',manifest:'deployments/testnet.json'};
 const page=(path:string)=>['/','/app','/app/lab','/app/inspect','/app/create','/app/manage','/app/account','/app/transition','/app/evidence','/app/account/transition','/app/account/evidence','/docs','/security'].includes(path)||/^\/app\/account\/C[A-Z2-7]{55}(\/(transition|evidence))?$/.test(path);
+const historicalReports=[
+  'reports/archive/2027-01-01-hackathon.json','reports/mldsa44-to-87.json','reports/mldsa87-to-65.json',
+];
+async function readStandardReport(account:string|null) {
+  const current=JSON.parse(await readFile('reports/latest.json','utf8'));
+  if (!account||current.account===account) return current;
+  if (!StrKey.isValidContract(account)) return null;
+  for (const path of historicalReports) {
+    const archived=await readFile(path,'utf8').then(raw=>JSON.parse(raw)).catch(()=>null);
+    if (archived?.account===account) return archived;
+  }
+  return null;
+}
 async function spendBenchmarks() {
- const paths=['reports/mldsa44-to-87.json','reports/mldsa87-to-65.json'];
+ const paths=['reports/mldsa44-to-87.json','reports/mldsa87-to-65.json','reports/latest.json'];
  const sources=await Promise.allSettled(paths.map(async path=>JSON.parse(await readFile(path,'utf8'))));
  const observations=new Map<string,{algorithm:string;hash:string;instructions:number;envelopeBytes:number;actualFeeStroops:number}>();
  for (const source of sources) {
@@ -34,7 +48,7 @@ export async function handleRequest(req:IncomingMessage,res:ServerResponse,url=n
  if(req.method!=='GET'){res.writeHead(405);res.end();return;}
  if(url.pathname==='/api/health'){
    res.setHeader('Content-Type','application/json');
-   res.end(JSON.stringify({status:'ok',network:'TESTNET',release:TESTNET_RELEASE}));
+   res.end(JSON.stringify({status:'ok',network:'TESTNET',release:TESTNET_RELEASE,revision:process.env.QSHIELD_RELEASE_REVISION}));
    return;
  }
  if(url.pathname==='/api/lab'){
@@ -61,7 +75,8 @@ export async function handleRequest(req:IncomingMessage,res:ServerResponse,url=n
    return;
  }
  if(url.pathname==='/api/evidence/verify'){
-   const report=JSON.parse(await readFile('reports/latest.json','utf8'));
+   const report=await readStandardReport(url.searchParams.get('account'));
+   if (!report) {res.writeHead(404,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'Account evidence unavailable'}));return;}
    const release=JSON.parse(await readFile('deployments/testnet.json','utf8'));
    const known=[TESTNET_RELEASE,TESTNET_PREVIOUS_RELEASE];
    if (!known.includes(release.wasmHash) || !known.includes(report.wasmHash)) throw Error('Unrecognized QShield release');
@@ -72,7 +87,8 @@ export async function handleRequest(req:IncomingMessage,res:ServerResponse,url=n
  }
  if(url.pathname==='/api/report'){
  res.setHeader('Content-Type','application/json');
- try{const raw=await readFile('reports/latest.json','utf8');const report=JSON.parse(raw);
+ try{const report=await readStandardReport(url.searchParams.get('account'));
+ if(!report) throw Error('Account evidence unavailable');
  const fingerprint=(s:any)=>{const k=s?.policy?.value?.public_key;if(!k)return null;const bytes=Uint8Array.from(Object.keys(k).sort((a,b)=>Number(a)-Number(b)).map(n=>k[n]));return createHash('sha256').update(bytes).digest('hex');};
  res.end(JSON.stringify({...report,spendBenchmarks:await spendBenchmarks(),fingerprints:{before:fingerprint(report.beforeRotation),after:fingerprint(report.afterRotation)}}));
  }catch{res.writeHead(404);res.end(JSON.stringify({error:'No recorded transition report. Run npm run spike to generate Testnet evidence.'}));}return;}
@@ -81,11 +97,17 @@ export async function handleRequest(req:IncomingMessage,res:ServerResponse,url=n
    res.setHeader('Content-Type','application/json');
    if (StrKey.isValidContract(address)) {
      const release = JSON.parse(await readFile('deployments/testnet.json','utf8'));
-     const client = await clientForAccount(address);
-     await client.verifyNetwork();
+     const observer=new QShieldClient(TESTNET_RELEASE);
+     await observer.verifyNetwork();
+     const executable=await readContractExecutable(address,observer.server);
+     if (!executable.knownRelease||!executable.wasmHash) {
+       res.end(JSON.stringify({type:'unknown-contract',account:address,wasmHash:executable.wasmHash,observedAt:new Date().toISOString()}));
+       return;
+     }
+     const client=new QShieldClient(executable.wasmHash,observer.server);
      const state = await client.inspect(address,release.feeSource);
      res.end(JSON.stringify({...state,type:'contract',observedAt:new Date().toISOString(),
-       publicKey:hex(state.publicKey),balance:String(state.balance)}));
+       publicKey:hex(state.publicKey),fingerprint:createHash('sha256').update(state.publicKey).digest('hex'),balance:String(state.balance)}));
    } else res.end(JSON.stringify(await inspect(address)));
    return;
  }

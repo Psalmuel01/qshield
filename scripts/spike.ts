@@ -1,6 +1,6 @@
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
-import {Address,Contract,Keypair,Networks,Operation,TransactionBuilder,authorizeEntry,authorizeInvocation,nativeToScVal,rpc,hash} from '@stellar/stellar-sdk';
+import {Address,Contract,Keypair,Networks,Operation,TransactionBuilder,authorizeEntry,authorizeInvocation,nativeToScVal,rpc,hash,scValToNative} from '@stellar/stellar-sdk';
 import {QShieldClient,deploymentAddress,NATIVE_ASSET,type Review,type Wallet} from '../packages/sdk/src/client.ts';
 import {createKey,disposeKey,exportBackup,importBackup,type KeyMaterial} from '../packages/sdk/src/backup.ts';
 import {hex,keyAlgorithm,parseAlgorithm,possession,signAuth,type Algorithm} from '../packages/sdk/src/encoding.ts';
@@ -96,6 +96,32 @@ function snapshot(state: Awaited<ReturnType<QShieldClient['inspect']>>) {
   return {policy:{value:{algorithm:state.algorithm,epoch:state.epoch,asset:NATIVE_ASSET,public_key:state.publicKey},ledger:state.ledger},
     balance:{value:state.balance,ledger:state.ledger}};
 }
+function invoke(op: xdr.Operation) {
+  if (op.body.type !== 'invokeHostFunction') throw Error('Expected contract invocation');
+  return op.body.invokeHostFunctionOp;
+}
+function replaceInvocation(signed: xdr.Operation, root: xdr.SorobanAuthorizedInvocation, nested: xdr.SorobanAuthorizedInvocation[] = []) {
+  const [entry]=invoke(signed).auth;
+  return Operation.invokeHostFunction({func:invoke(signed).hostFunction,auth:[new xdr.SorobanAuthorizationEntry({
+    credentials:entry.credentials,
+    rootInvocation:new xdr.SorobanAuthorizedInvocation({function:root.function,subInvocations:nested}),
+  })]});
+}
+function invocation(op:xdr.Operation) {
+  const {hostFunction}=invoke(op);
+  if (hostFunction.type !== 'hostFunctionTypeInvokeContract') throw Error('Expected contract function');
+  return new xdr.SorobanAuthorizedInvocation({function:xdr.SorobanAuthorizedFunction.sorobanAuthorizedFunctionTypeContractFn(hostFunction.invokeContract),subInvocations:[]});
+}
+async function assertRetained(name:string, before:ReturnType<typeof snapshot>, key:KeyMaterial) {
+  const after=snapshot(await client.inspect(account,wallet.address,key.publicKey));
+  if (after.policy.value.epoch!==before.policy.value.epoch || after.policy.value.algorithm!==before.policy.value.algorithm ||
+      hex(after.policy.value.public_key)!==hex(before.policy.value.public_key) || after.balance.value!==before.balance.value) {
+    throw Error(`${name} changed account state`);
+  }
+  report.checks.push({name,outcome:'observed',source:'rpc_ledger_and_simulation',beforeLedger:before.balance.ledger,
+    afterLedger:after.balance.ledger,epoch:after.policy.value.epoch,balanceStroops:after.balance.value,
+    keyFingerprint:hex(hash(after.policy.value.public_key))});
+}
 try {
   await client.verifyNetwork();
   report.networkObservation=await client.server.getNetwork();
@@ -162,6 +188,36 @@ try {
   await expectRejected('wrong-account-signature',await authorizeOperation(spendOp(10000n),active,0,{digestAccount:NATIVE_ASSET}),'Auth');
   const burn=new Contract(NATIVE_ASSET).call('burn',new Address(account).toScVal(),nativeToScVal(10000n,{type:'i128'}));
   await expectRejected('unsupported-native-context',await authorizeOperation(burn,active,0));
+  const asset=new Contract(NATIVE_ASSET);
+  const owner=new Address(account).toScVal(), delegate=new Address(wallet.address).toScVal();
+  const quantity=nativeToScVal(10000n,{type:'i128'});
+  const allowanceLedger=(await client.server.getLatestLedger()).sequence+30;
+  await expectRejected('unsupported-native-approve',await authorizeOperation(
+    asset.call('approve',owner,delegate,quantity,xdr.ScVal.scvU32(allowanceLedger)),active,0),'Auth');
+  const delegatedTransfer=asset.call('transfer_from',owner,delegate,delegate,quantity);
+  if (process.env.QSHIELD_TEST_LIVE_ALLOWANCE==='1') {
+    // A disposable classic owner grants an allowance to the test QShield account.
+    // The QShield account itself still has to authorize use as spender.
+    const approval=await client.execute(wallet,
+      asset.call('approve',delegate,owner,quantity,xdr.ScVal.scvU32(allowanceLedger)),
+      'Grant scoped fixture allowance to QShield',review,journal);
+    if (approval.status!=='SUCCESS') throw Error('Fixture allowance approval failed');
+    report.checks.push({name:'fixture-classic-owner-allowance',source:'ledger',outcome:'confirmed',
+      hash:approval.txHash,ledger:approval.ledger});
+    delete report.pendingHash;
+    const readAllowance=async()=>{
+      const result=await simulate(asset.call('allowance',delegate,owner));
+      if (!rpc.Api.isSimulationSuccess(result)||!result.result) throw Error('Fixture allowance unavailable');
+      return scValToNative(result.result.retval);
+    };
+    if (await readAllowance()!==10000n) throw Error('Approved allowance fixture did not exist');
+    await expectRejected('unsupported-transfer-from-with-funded-allowance',await authorizeOperation(delegatedTransfer,active,0),'Auth');
+    if (await readAllowance()!==10000n) throw Error('Rejected transfer-from changed fixture allowance');
+    report.checks.push({name:'rejected-delegation-retains-allowance',source:'rpc_ledger_and_simulation',
+      outcome:'observed',allowanceStroops:'10000'});
+  } else {
+    await expectRejected('unsupported-delegated-transfer-from',await authorizeOperation(delegatedTransfer,active,0),'Auth');
+  }
   const rotation = (epoch:number, key:Uint8Array, proof:Uint8Array) => new Contract(account).call(
     'rotate',xdr.ScVal.scvU32(epoch),xdr.ScVal.scvBytes(key),xdr.ScVal.scvBytes(proof),
   );
@@ -174,8 +230,7 @@ try {
   await expectRejected('rotation-malformed-candidate',await authorizeOperation(rotation(0,new Uint8Array(12),validProof),active,0));
   await expectRejected('rotation-missing-proof',await authorizeOperation(rotation(0,successor.publicKey,new Uint8Array()),active,0));
   await expectRejected('rotation-modified-candidate',await authorizeOperation(rotation(0,unrelatedSuccessor.publicKey,validProof),active,0),'Crypto');
-  const retained=await client.inspect(account,wallet.address,active.publicKey);
-  if (retained.epoch!==0 || retained.balance!==report.beforeRotation.balance.value) throw Error('Failed authorization changed state');
+  await assertRetained('pre-rotation-rejections-retain-state',report.beforeRotation,active);
   await confirm('Rotate signing key',client.rotate(wallet,active,successor,review,journal));
   report.afterRotation=snapshot(await client.inspect(account,wallet.address,successor.publicKey));
   if (report.beforeRotation.balance.value!==report.afterRotation.balance.value || report.afterRotation.policy.value.epoch!==1) throw Error('Rotation continuity failed');
@@ -183,7 +238,18 @@ try {
   await expectRejected('retired-key-fresh-auth',await signedSpend(active,1));
   await expectRejected('stale-epoch',await signedSpend(successor,0));
   await expectRejected('expired-auth',await signedSpend(successor,1,-1));
+  const staleProof=possession(account,0,unrelatedSuccessor.publicKey,NATIVE_ASSET,unrelatedSuccessor.secretKey);
+  await expectRejected('stale-successor-proof',await authorizeOperation(rotation(1,unrelatedSuccessor.publicKey,staleProof),successor,1),'Crypto');
+  await expectRejected('malformed-successor-proof',await authorizeOperation(rotation(1,unrelatedSuccessor.publicKey,new Uint8Array(12)),successor,1));
   const signed=await signedSpend(successor,1);
+  if (!rpc.Api.isSimulationSuccess(await simulate(signed,'enforce'))) throw Error('Unmodified signed transfer control rejected');
+  report.checks.push({name:'unmodified-signed-transfer-control',outcome:'accepted',source:'rpc_simulation'});
+  const transferRoot=invoke(signed).auth[0].rootInvocation;
+  const wrongToken=invocation(new Contract(account).call('transfer',owner,delegate,quantity));
+  const wrongTarget=invocation(new Contract(account).call('rotate',xdr.ScVal.scvU32(1),xdr.ScVal.scvBytes(active.publicKey),xdr.ScVal.scvBytes(validProof)));
+  await expectRejected('post-signature-token-substitution-in-auth-root',replaceInvocation(signed,wrongToken),'Auth');
+  await expectRejected('post-signature-target-substitution-in-auth-root',replaceInvocation(signed,wrongTarget),'Auth');
+  await expectRejected('post-signature-nested-context-insertion',replaceInvocation(signed,transferRoot,[transferRoot]),'Auth');
   const changedReceiver=spendOp(10000n,Keypair.random().publicKey());
   if (signed.body.type!=='invokeHostFunction' || changedReceiver.body.type!=='invokeHostFunction') throw Error('Expected native asset transfer');
   await expectRejected('tampered-recipient',Operation.invokeHostFunction({
@@ -194,10 +260,13 @@ try {
   await expectRejected('tampered-amount',Operation.invokeHostFunction({
     func:modified.body.invokeHostFunctionOp.hostFunction,auth:signed.body.invokeHostFunctionOp.auth,
   }));
+  await assertRetained('post-rotation-rejections-retain-state',report.afterRotation,successor);
   const successorReceipt=await confirm('Successor-key spend',client.spend(wallet,successor,wallet.address,10000n,review,journal));
   if (successorReceipt.envelopeXdr.type!=='envelopeTypeTx') throw Error('Expected standard envelope');
   // Simulate a fresh envelope carrying the already consumed account authorization.
+  const afterSpend=snapshot(await client.inspect(account,wallet.address,successor.publicKey));
   await expectRejected('reused-address-authorization',successorReceipt.envelopeXdr.v1.tx.operations[0]);
+  await assertRetained('replayed-authorization-retains-state',afterSpend,successor);
   report.checks.push({name:'successor-key-spend',outcome:'confirmed'});
   if (process.env.QSHIELD_TEST_INTERRUPTED_BROADCAST === '1') {
     const source = client.server;

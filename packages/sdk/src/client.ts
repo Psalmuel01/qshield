@@ -1,5 +1,5 @@
 import {
-  Address, Asset, Contract, Keypair, Operation, StrKey, Transaction, TransactionBuilder,
+  Address, Asset, Contract, Keypair, Operation, SorobanDataBuilder, StrKey, Transaction, TransactionBuilder,
   authorizeEntry, hash, nativeToScVal, rpc, scValToNative, xdr,
 } from '@stellar/stellar-sdk';
 import {NETWORK, hex, keyAlgorithm, possession, signAuth} from './encoding.ts';
@@ -70,19 +70,33 @@ export class QShieldClient {
   }
   private async build(source: string, operation: xdr.Operation) {
     if (!StrKey.isValidEd25519PublicKey(source)) throw Error('Expected a classic fee source');
-    return new TransactionBuilder(await this.server.getAccount(source),{fee:'1000',networkPassphrase:NETWORK})
+    const sorobanData=operation.body.type==='restoreFootprint'
+      ? new SorobanDataBuilder().setReadWrite([this.codeLedgerKey()]).build()
+      : undefined;
+    return new TransactionBuilder(await this.server.getAccount(source),{fee:'1000',networkPassphrase:NETWORK,sorobanData})
       .addOperation(operation).setTimeout(120).build();
+  }
+  private codeLedgerKey() {
+    return xdr.LedgerKey.contractCode(new xdr.LedgerKeyContractCode({
+      hash:Uint8Array.from(this.wasmHash.match(/../g)!,byte=>parseInt(byte,16)),
+    }));
   }
   private async simulate(source: string, operation: xdr.Operation) {
     const result = await this.server.simulateTransaction(await this.build(source,operation));
-    if (!rpc.Api.isSimulationSuccess(result) || rpc.Api.isSimulationRestore(result)) throw Error('RPC simulation failed');
+    requireLiveSimulation(result,'RPC simulation failed');
     return result;
   }
   async prepare(source: string, operation: xdr.Operation, authorization?: ContractAuthorization & {approve: () => Promise<boolean>}) {
     await this.verifyNetwork();
     let tx = await this.build(source,operation);
     let simulation = await this.server.simulateTransaction(tx);
-    if (!rpc.Api.isSimulationSuccess(simulation) || rpc.Api.isSimulationRestore(simulation)) throw Error('Initial transaction simulation failed');
+    requireLiveSimulation(simulation,'Initial transaction simulation failed');
+    if (operation.body.type==='restoreFootprint') {
+      const {readOnly,readWrite}=simulation.transactionData.build().resources.footprint;
+      if (readOnly.length || readWrite.length!==1 || hex(readWrite[0].toXdr())!==hex(this.codeLedgerKey().toXdr())) {
+        throw Error('Restore footprint does not match the trusted WASM hash');
+      }
+    }
     if (!authorization && (simulation.result?.auth ?? []).some(entry=>entry.credentials.type!=='sorobanCredentialsSourceAccount')) {
       throw Error('Unexpected extra contract authorization for a source-only operation');
     }
@@ -106,7 +120,7 @@ export class QShieldClient {
       const hostFunction = operation.body.invokeHostFunctionOp.hostFunction;
       tx = await this.build(source,Operation.invokeHostFunction({func:hostFunction,auth:[signed]}));
       simulation = await this.server.simulateTransaction(tx,undefined,'enforce');
-      if (!rpc.Api.isSimulationSuccess(simulation) || rpc.Api.isSimulationRestore(simulation)) throw Error('Signed authorization simulation failed');
+      requireLiveSimulation(simulation,'Signed authorization simulation failed');
     }
     return rpc.assembleTransaction(tx,simulation).build();
   }
@@ -168,6 +182,9 @@ export class QShieldClient {
       constructorArgs:[xdr.ScVal.scvBytes(key.publicKey),address(NATIVE_ASSET),xdr.ScVal.scvBytes(proof)]}),
       `Deploy ${key.account} with ${keyAlgorithm(key.publicKey)} and the native XLM asset`,review,journal);
   }
+  restoreWasm(wallet: Wallet, review: Review, journal: Journal) {
+    return this.execute(wallet,Operation.restoreFootprint({}),`Restore archived WASM ${this.wasmHash}`,review,journal);
+  }
   async deposit(wallet: Wallet, key: KeyMaterial, amount: bigint, review: Review, journal: Journal) {
     requireValidatedKey(key);
     await this.inspect(key.account,wallet.address,key.publicKey);
@@ -184,5 +201,13 @@ export class QShieldClient {
     const proof = possession(key.account,state.epoch,successor.publicKey,NATIVE_ASSET,successor.secretKey);
     const op = new Contract(key.account).call('rotate',xdr.ScVal.scvU32(state.epoch),xdr.ScVal.scvBytes(successor.publicKey),xdr.ScVal.scvBytes(proof));
     return this.execute(wallet,op,`Rotate ${key.account} from epoch ${state.epoch} to the ${keyAlgorithm(successor.publicKey)} key with fingerprint ${hex(hash(successor.publicKey))}`,review,journal,{key,epoch:state.epoch});
+  }
+}
+
+function requireLiveSimulation(result:rpc.Api.SimulateTransactionResponse, error:string): asserts result is rpc.Api.SimulateTransactionSuccessResponse {
+  if (!rpc.Api.isSimulationSuccess(result)) throw Error(error);
+  const ext=result.transactionData.build().ext;
+  if (rpc.Api.isSimulationRestore(result) || (ext.type==='resourceExt' && ext.resourceExt.archivedSorobanEntries.length)) {
+    throw Error('Archived Testnet state requires an explicit restore before retrying.');
   }
 }

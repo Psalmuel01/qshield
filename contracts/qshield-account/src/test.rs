@@ -2,7 +2,7 @@ use super::*;
 use ml_dsa::{ExpandedSigningKey, MlDsa65};
 use soroban_sdk::{
     auth::ContractContext,
-    testutils::{Address as _, Ledger as _},
+    testutils::{storage::Instance as _, Address as _, Ledger as _},
     vec, IntoVal,
 };
 
@@ -218,4 +218,20 @@ fn unsupported_key_length_does_not_change_policy() {
     assert_eq!(result, Err(Fault::UnsupportedKeyOrSignatureLength));
     assert_eq!(client.policy().public_key, original.public_key);
     assert_eq!(client.policy().epoch, original.epoch);
+}
+
+#[test]
+fn touching_ttl_extends_instance_lifetime_without_changing_policy() {
+    let (env, account, _, _) = fixture();
+    let client = AccountClient::new(&env, &account);
+    let original = client.policy();
+    let remaining = || env.as_contract(&account, || env.storage().instance().get_ttl());
+    assert!(remaining() < 10000);
+    env.ledger().set_max_entry_ttl(200001);
+    client.touch_ttl();
+    assert_eq!(remaining(), 100000);
+    let renewed = client.policy();
+    assert_eq!(renewed.public_key, original.public_key);
+    assert_eq!(renewed.epoch, original.epoch);
+    assert_eq!(renewed.asset, original.asset);
 }

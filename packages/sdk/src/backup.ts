@@ -55,7 +55,9 @@ export async function importBackup(serialized: string, password: string): Promis
   const header = data.format === legacyFormat ? base : {...base,algorithm,
     ...(deploymentSalt ? {deploymentSalt:hex(deploymentSalt)} : {})};
   const aesKey = await derive(password,salt,'decrypt');
-  const seed = new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:encoder.encode(JSON.stringify(header))}, aesKey, cipher));
+  const plaintext = await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:encoder.encode(JSON.stringify(header))}, aesKey, cipher)
+    .catch(()=>{throw Error('Unable to unlock backup. Check the password and file integrity.');});
+  const seed = new Uint8Array(plaintext);
   const key = {account:data.account,seed,...algorithms[algorithm].keygen(seed),deploymentSalt};
   if (hex(key.publicKey) !== data.publicKey) {
     disposeKey(key);

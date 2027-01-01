@@ -68,6 +68,12 @@ try{
  await page.getByRole('button',{name:'Inspect account',exact:true}).click();
  await page.getByRole('heading',{name:'Verified QShield executable and policy'}).waitFor({timeout:25000});
  check(true,'Browser reads verified live QShield contract state');
+ await page.getByRole('heading',{name:'Signer fingerprint'}).waitFor();
+ check(true,'Verified contract displays a signer fingerprint');
+ await page.getByLabel('Public Stellar address').fill(report.asset);
+ await page.getByRole('button',{name:'Inspect account',exact:true}).click();
+ await page.getByRole('heading',{name:'Unknown contract authorization'}).waitFor({timeout:25000});
+ check(!(await page.getByRole('link',{name:'Open Testnet wallet'}).count()),'Unknown contract has no verified-wallet action');
  const walletPage=await browser.newPage();
  let releaseBundle!:()=>void;
  const bundleGate=new Promise<void>(resolve=>{releaseBundle=resolve;});
@@ -82,6 +88,12 @@ try{
  await walletPage.close();
  check(true,'Wallet module reports missing extension');
  await page.goto(base+`/app/account/${account}/evidence`);await page.getByRole('button',{name:'Recheck Testnet receipts'}).click();await page.getByText('6 of 6 receipts matched.',{exact:false}).waitFor({timeout:45000});check(true,'Browser evidence action rechecks six live receipts');const downloadPromise=page.waitForEvent('download');await page.getByRole('link',{name:'Download JSON'}).click();const dl=await downloadPromise;check(dl.suggestedFilename()==='qshield-transition.json','Evidence JSON download works');
+ const explorerLinks=await page.getByRole('link',{name:'Explorer',exact:true}).evaluateAll(links=>links.map(link=>link.getAttribute('href')));
+ check(explorerLinks.length===6&&report.transactions.every((tx:{explorer:string})=>explorerLinks.includes(tx.explorer)),'Evidence row explorer links match all six recorded transactions');
+ const archived='CBWGPFXXI2LXQJYVZDH4SUDZSZZL6544ZHACF7QRDXZBFZUDTE3WDOJN';
+ await page.goto(base+`/app/account/${archived}/evidence`);
+ await page.getByRole('link',{name:'Download JSON'}).waitFor();
+ check((await page.getByRole('link',{name:'Download JSON'}).getAttribute('href'))?.includes(archived)===true,'Historical account URL preserves its own downloadable report');
  await page.goto(base+'/missing-page');check(await page.getByRole('heading',{name:'This page isn’t here.'}).isVisible(),'Designed 404 renders');check((await page.request.get(base+'/missing-page')).status()===404,'Unknown routes return HTTP 404');
  await page.route('**/api/report',r=>r.fulfill({status:404,contentType:'application/json',body:'{"error":"No report"}'}));await page.goto(base+'/app');await page.getByRole('heading',{name:'Choose an account for Overview.'}).waitFor();check(true,'Missing report renders purposeful empty state');await page.unroute('**/api/report');
  await page.setViewportSize({width:720,height:500});await page.goto(base);await page.waitForLoadState('networkidle');check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Layout reflows at 200%-equivalent desktop viewport');

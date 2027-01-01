@@ -173,3 +173,7 @@ impl CustomAccountInterface for HybridAccount {
         )
     }
 }
+
+#[cfg(test)]
+#[path = "hybrid_test.rs"]
+mod tests;

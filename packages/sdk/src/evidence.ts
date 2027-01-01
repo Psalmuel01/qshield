@@ -2,10 +2,11 @@ import {Address,hash,Transaction,TransactionBuilder,rpc,scValToNative,xdr} from 
 import {NETWORK,hex} from './encoding.ts';
 import {QShieldClient,TESTNET_RPC,NATIVE_ASSET} from './client.ts';
 
-type Snapshot = {policy:{value:{epoch:number;asset:string;public_key:Record<string,number>}};balance:{value:string}};
+type Snapshot = {policy:{value:{epoch:number;asset:string;public_key:Record<string,number>;ed_public_key?:Record<string,number>}};balance:{value:string}};
 type Manifest = {schemaVersion:number; network:string; account:string; asset?:string; wasmHash:string; feeSource:string;
+  policy?:'Ed25519 AND ML-DSA';
   beforeRotation?:Snapshot; afterRotation?:Snapshot;
-  transactions:{name?:string;hash:string;ledger:number;actualFeeStroops?:string}[];checks?:{name:string;source?:string}[]};
+  transactions:{name?:string;hash:string;ledger:number;actualFeeStroops?:string;feeStroops?:string}[];checks?:{name:string;source?:string}[]};
 
 function matchesKey(value: unknown, snapshot?: Snapshot) {
   if (!snapshot) return true;
@@ -14,7 +15,13 @@ function matchesKey(value: unknown, snapshot?: Snapshot) {
   return Object.keys(expected).length === value.length && value.every((byte,index)=>expected[index]===byte);
 }
 
+function matchesEdKey(value:unknown,snapshot?:Snapshot) {
+  const expected=snapshot?.policy.value.ed_public_key;
+  return expected!==undefined && value instanceof Uint8Array && value.length===32 && value.every((byte,index)=>expected[index]===byte);
+}
+
 function matchesOperation(tx: Transaction, index: number, report: Manifest, returnValue: xdr.ScVal | undefined) {
+  const hybrid=report.policy==='Ed25519 AND ML-DSA';
   const envelope=tx.toEnvelope();
   if (envelope.type!=='envelopeTypeTx' || envelope.v1.tx.operations.length!==1) return false;
   const body=envelope.v1.tx.operations[0].body;
@@ -30,17 +37,19 @@ function matchesOperation(tx: Transaction, index: number, report: Manifest, retu
         scValToNative(returnValue)!==report.account) return false;
     const deployment=fn.createContractV2;
     const executable=deployment.executable;
-    const [publicKey,asset]=deployment.constructorArgs.map(scValToNative);
+    const args=deployment.constructorArgs.map(scValToNative);
     return executable.type==='contractExecutableWasm' && hex(executable.wasmHash.toBytes())===report.wasmHash &&
-      asset===NATIVE_ASSET && matchesKey(publicKey,report.beforeRotation);
+      args.length===(hybrid?5:3) && args[hybrid?2:1]===NATIVE_ASSET && matchesKey(args[0],report.beforeRotation) &&
+      (!hybrid||matchesEdKey(args[1],report.beforeRotation));
   }
   if (fn.type!=='hostFunctionTypeInvokeContract') return false;
   const invoked=fn.invokeContract;
   const target=Address.fromScAddress(invoked.contractAddress).toString();
   if (index===4) {
-    const [epoch,successor]=invoked.args.map(scValToNative);
+    const [epoch,successor,ed]=invoked.args.map(scValToNative);
     return target===report.account && invoked.functionName.toString()==='rotate' &&
-      invoked.args.length===3 && matchesKey(successor,report.afterRotation) &&
+      invoked.args.length===(hybrid?5:3) && matchesKey(successor,report.afterRotation) &&
+      (!hybrid||matchesEdKey(ed,report.afterRotation)) &&
       (!report.beforeRotation || epoch===report.beforeRotation.policy.value.epoch) &&
       (!report.afterRotation || epoch+1===report.afterRotation.policy.value.epoch);
   }
@@ -66,15 +75,21 @@ export async function verifyEvidence(report: Manifest, trustedWasmHash: string, 
       continue;
     }
     const tx=TransactionBuilder.fromXDR(receipt.envelopeXdr,NETWORK);
+    const expectedFee=evidence.actualFeeStroops??evidence.feeStroops;
     const matches=receipt.status==='SUCCESS' && tx instanceof Transaction &&
       hex(tx.hash())===evidence.hash && tx.source===report.feeSource &&
       matchesOperation(tx,index,report,receipt.returnValue) &&
-      (evidence.actualFeeStroops===undefined || String(receipt.resultXdr.feeCharged)===evidence.actualFeeStroops);
+      (expectedFee===undefined || String(receipt.resultXdr.feeCharged)===expectedFee);
     receipts.push({...evidence,verification:matches && receipt.status==='SUCCESS' && receipt.ledger===evidence.ledger?'verified':'mismatch'});
   }
   let currentState;
   try {
     const state=await client.inspect(report.account,report.feeSource);
+    if (report.policy==='Ed25519 AND ML-DSA') {
+      const {storage}=await server.getContractInstance(report.account);
+      const stored=storage?.find(entry=>entry.key.type==='scvU32'&&entry.key.u32===0);
+      if (!stored||!matchesEdKey(scValToNative(stored.val).ed_public_key,report.afterRotation)) throw Error('Live hybrid Ed25519 key differs from the report');
+    }
     currentState={verification:'observed',algorithm:state.algorithm,epoch:state.epoch,balanceStroops:String(state.balance),observedLedger:state.ledger};
   } catch (error) {
     currentState={verification:'unavailable_or_mismatch',reason:error instanceof Error?error.message:String(error)};
@@ -87,7 +102,7 @@ export async function verifyEvidence(report: Manifest, trustedWasmHash: string, 
     verification:'saved_observation',
   } : undefined;
   return {savedBalanceContinuity,network:'TESTNET',verifiedAt:new Date().toISOString(),account:report.account,receipts,currentState,
-    historicalChecks:(report.checks??[]).filter(check=>check.source?.startsWith('rpc_')).map(check=>({
+    historicalChecks:(report.checks??[]).filter(check=>check.source?.startsWith('rpc_')||check.source==='enforced_rpc_simulation').map(check=>({
       name:check.name,verification:'saved_observation',
     }))};
 }
