@@ -2,25 +2,7 @@
 
 QShield uses a classic Stellar `G…` account for deposits and transaction fees. The separate `C…` contract owns the test XLM and authorizes its own spends. The holder’s imported encrypted backup supplies the local ML-DSA signer. The network does not receive the private seed, password or backup file.
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant UI as Browser or SDK
-    participant RPC as Stellar Testnet RPC
-    participant F as Classic fee-source signer
-    participant SAC as Native XLM SAC
-    participant C as QShield account
-    User->>UI: Review account, asset, amount and recipient
-    UI->>RPC: Simulate and obtain authorization invocation
-    UI->>UI: Match invocation and sign locally with ML-DSA
-    UI->>RPC: Enforce signed authorization in simulation
-    User->>F: Approve the assembled outer envelope
-    UI->>UI: Validate wallet signature and journal hash
-    UI->>RPC: Submit once, poll that hash
-    SAC->>C: Request custom account authorization
-    C->>C: Check exact context and epoch, verify with CAP-87
-    RPC-->>UI: Ledger result or unknown outcome
-```
+![Spend authorization sequence from intent review through local ML-DSA signing, Freighter approval, submission and receipt verification](../apps/web/assets/qshield-authorization-flow.svg)
 
 ## Rotation and continuity
 

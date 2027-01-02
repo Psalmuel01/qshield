@@ -217,3 +217,8 @@ h1,h2,h3{font-weight:480}
 .lab-gate>strong{padding:.55rem;background:var(--panel-active);border-radius:5px}.hybrid-lab h3{margin-top:1.3rem}
 @media(max-width:740px){.lab-layout{grid-template-columns:minmax(0,1fr)}}
 .wallet-form fieldset{border:0;padding:0;margin:0;min-inline-size:0}
+.docs-figure{margin:var(--space-6) 0;max-width:100%}
+.docs-figure-frame{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius-md)}
+.docs-figure img{display:block;width:100%;height:auto}
+.docs-diagram img{min-width:30rem}
+.docs-figure figcaption{padding-inline:var(--space-1)}

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 432" role="img" aria-labelledby="title description">
+  <title id="title">QShield system architecture</title>
+  <desc id="description">An operator reviews a transaction. The local ML-DSA key authorizes the contract invocation and Freighter signs its outer envelope. Stellar verifies it on Testnet and exposes receipts.</desc>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1l9 4-9 4z" fill="#91b3ff"/></marker></defs>
+  <rect width="640" height="432" rx="14" fill="#0b1527"/>
+  <g fill="none" stroke="#91b3ff" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M320 91V102H163V117"/><path d="M320 91V102H477V117"/>
+    <path d="M163 183V198H320V215"/><path d="M477 183V198H320V215"/>
+    <path d="M320 281V298H172V315"/><path d="M320 281V298H467V315"/>
+  </g>
+  <g stroke="#45618b" fill="#14243d" stroke-width="1.5">
+    <rect x="180" y="30" width="280" height="60" rx="8"/>
+    <rect x="31" y="119" width="264" height="64" rx="8"/><rect x="345" y="119" width="264" height="64" rx="8"/>
+    <rect x="180" y="217" width="280" height="64" rx="8" stroke="#91b3ff"/>
+    <rect x="31" y="317" width="282" height="75" rx="8"/><rect x="327" y="317" width="282" height="75" rx="8"/>
+  </g>
+  <g text-anchor="middle" font-family="system-ui,sans-serif" fill="#f4f7ff" font-size="19" font-weight="650">
+    <text x="320" y="55">Operator reviews intent</text><text x="163" y="145">Local ML-DSA key</text><text x="477" y="145">Freighter</text>
+    <text x="320" y="243">Stellar Testnet RPC</text><text x="172" y="344">Contract authorization</text><text x="468" y="344">Evidence and receipts</text>
+  </g>
+  <g text-anchor="middle" font-family="system-ui,sans-serif" fill="#b9c9e5" font-size="15">
+    <text x="320" y="77">QShield browser or SDK</text><text x="163" y="167">Authorizes the contract call</text><text x="477" y="167">Signs the outer envelope</text>
+    <text x="320" y="265">Submit the reviewed transaction</text><text x="172" y="369">Native XLM SAC and CAP-87</text><text x="468" y="369">Transition Lab rechecks the ledger</text>
+  </g>
+</svg>

@@ -95,6 +95,14 @@ try{
  await page.getByRole('link',{name:'Download JSON'}).waitFor();
  check((await page.getByRole('link',{name:'Download JSON'}).getAttribute('href'))?.includes(archived)===true,'Historical account URL preserves its own downloadable report');
  await page.goto(base+'/missing-page');check(await page.getByRole('heading',{name:'This page isn’t here.'}).isVisible(),'Designed 404 renders');check((await page.request.get(base+'/missing-page')).status()===404,'Unknown routes return HTTP 404');
+ for(const [path,label] of [['/docs','Architecture showing local contract signing'],['/docs?section=architecture','Spend authorization sequence']]){
+   await page.goto(base+path);
+   const diagram=page.getByRole('img',{name:new RegExp(label)});
+   await diagram.waitFor();
+   await diagram.evaluate(img=>(img as HTMLImageElement).decode());
+   check(await diagram.evaluate(img=>(img as HTMLImageElement).naturalWidth>0),`${label} renders as an image`);
+   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Documentation diagram stays within mobile layout');
+ }
  await page.route('**/api/report',r=>r.fulfill({status:404,contentType:'application/json',body:'{"error":"No report"}'}));await page.goto(base+'/app');await page.getByRole('heading',{name:'Choose an account for Overview.'}).waitFor();check(true,'Missing report renders purposeful empty state');await page.unroute('**/api/report');
  await page.setViewportSize({width:720,height:500});await page.goto(base);await page.waitForLoadState('networkidle');check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Layout reflows at 200%-equivalent desktop viewport');
  check(errors.length===0,'No browser JavaScript errors');

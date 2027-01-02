@@ -115,7 +115,7 @@ export async function handleRequest(req:IncomingMessage,res:ServerResponse,url=n
  let file:string|undefined,type='text/html; charset=utf-8';
  if(url.pathname==='/wallet.js'){file='dist/apps/web/wallet.js';type='text/javascript';}
  else if(['/app.js','/visuals.js','/lab.js','/style.css','/favicon.svg','/social.svg'].includes(url.pathname)){file=webRoot+url.pathname;type=url.pathname.endsWith('.js')?'text/javascript':url.pathname.endsWith('.css')?'text/css':'image/svg+xml';}
- else if(/^\/assets\/[a-z0-9-]+\.(woff2|txt|svg|webp)$/.test(url.pathname)){file=webRoot+url.pathname;type=url.pathname.endsWith('woff2')?'font/woff2':url.pathname.endsWith('svg')?'image/svg+xml':url.pathname.endsWith('webp')?'image/webp':'text/plain';}
+ else if(/^\/assets\/[a-z0-9-]+\.(woff2|txt|svg|webp|jpg)$/.test(url.pathname)){file=webRoot+url.pathname;type=url.pathname.endsWith('woff2')?'font/woff2':url.pathname.endsWith('svg')?'image/svg+xml':url.pathname.endsWith('webp')?'image/webp':url.pathname.endsWith('jpg')?'image/jpeg':'text/plain';}
  else {file=webRoot+'/index.html';if(!page(url.pathname))res.statusCode=404;}
  res.setHeader('Content-Type',type);res.end(await readFile(file));
  }catch(error){res.writeHead(400,{'Content-Type':'application/json'});res.end(JSON.stringify({error:error instanceof Error?error.message:'Request failed'}));}

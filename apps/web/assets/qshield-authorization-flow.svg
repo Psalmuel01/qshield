@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 560" role="img" aria-labelledby="title description">
+  <title id="title">QShield spend authorization sequence</title>
+  <desc id="description">The operator reviews, the SDK simulates and signs the exact contract intent, Freighter signs the outer envelope, the SDK verifies and journals the envelope, and Stellar enforces policy and reports the outcome.</desc>
+  <rect width="640" height="560" rx="14" fill="#0b1527"/>
+  <path d="M54 64v435" stroke="#45618b" stroke-width="2"/>
+  <g fill="#14243d" stroke="#45618b" stroke-width="1.5">
+    <rect x="88" y="24" width="520" height="76" rx="8"/><rect x="88" y="111" width="520" height="76" rx="8"/>
+    <rect x="88" y="198" width="520" height="76" rx="8"/><rect x="88" y="285" width="520" height="76" rx="8"/>
+    <rect x="88" y="372" width="520" height="76" rx="8"/><rect x="88" y="459" width="520" height="76" rx="8"/>
+  </g>
+  <g fill="#0b1527" stroke="#91b3ff" stroke-width="2">
+    <circle cx="54" cy="62" r="17"/><circle cx="54" cy="149" r="17"/><circle cx="54" cy="236" r="17"/>
+    <circle cx="54" cy="323" r="17"/><circle cx="54" cy="410" r="17"/><circle cx="54" cy="497" r="17"/>
+  </g>
+  <g fill="#91b3ff" font-family="system-ui,sans-serif" font-weight="700" text-anchor="middle" font-size="15">
+    <text x="54" y="67">1</text><text x="54" y="154">2</text><text x="54" y="241">3</text><text x="54" y="328">4</text><text x="54" y="415">5</text><text x="54" y="502">6</text>
+  </g>
+  <g fill="#f4f7ff" font-family="system-ui,sans-serif" font-size="20" font-weight="650">
+    <text x="108" y="54">Review the intent</text><text x="108" y="141">Simulate and match the invocation</text>
+    <text x="108" y="228">Authorize locally with ML-DSA</text><text x="108" y="315">Approve the outer envelope</text>
+    <text x="108" y="402">Journal, then submit once</text><text x="108" y="489">Enforce the policy and verify the outcome</text>
+  </g>
+  <g fill="#b9c9e5" font-family="system-ui,sans-serif" font-size="16">
+    <text x="108" y="79">Operator checks the account, asset, recipient and amount.</text>
+    <text x="108" y="166">The SDK compares the RPC authorization to the reviewed call.</text>
+    <text x="108" y="253">Signed simulation enforces the contract authorization.</text>
+    <text x="108" y="340">Freighter signs the assembled Testnet envelope.</text>
+    <text x="108" y="427">Verify the outer signature and save the transaction hash.</text>
+    <text x="108" y="514">Poll the hash. The contract checks context, epoch and CAP-87.</text>
+  </g>
+</svg>

@@ -4,7 +4,7 @@
 
 [Live Testnet app](https://qshield-beta.vercel.app) · [Transition Lab](https://qshield-beta.vercel.app/app/transition) · [Cryptography Lab](https://qshield-beta.vercel.app/app/lab) · [Evidence](https://qshield-beta.vercel.app/app/evidence) · [PRD acceptance](STATUS.md)
 
-![QShield landing page and authorization visualization](docs/assets/qshield-landing.jpg)
+![QShield landing page and authorization visualization](apps/web/assets/qshield-landing.jpg)
 
 ## What it does
 
@@ -45,19 +45,7 @@ For a full Testnet reproduction with the pinned release artifacts, use the [SDK 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U[Operator] --> B[QShield browser]
-    B --> K[Encrypted backup and local ML-DSA]
-    B --> F[Freighter outer-envelope approval]
-    K --> S[Reviewed Soroban invocation]
-    F --> S
-    S --> R[Stellar Testnet RPC]
-    R --> A[Native XLM Stellar Asset Contract]
-    A --> P[QShield account policy]
-    P --> H[CAP-87 native ML-DSA verification]
-    R --> E[Receipt verifier and Transition Lab]
-```
+![Architecture showing local contract signing, Freighter envelope approval, Stellar verification and receipt evidence](apps/web/assets/qshield-architecture.svg)
 
 The [architecture guide](docs/ARCHITECTURE.md) covers the authorization sequence and trust boundaries. The [security notes](docs/SECURITY.md) describe the message encoding, backup format and failure modes.
 
@@ -70,6 +58,6 @@ The [architecture guide](docs/ARCHITECTURE.md) covers the authorization sequence
 
 The [standard manifest](deployments/testnet.json) and [hybrid manifest](deployments/testnet-hybrid.json) pin artifact hashes, checked source, receipts and verification reports. [Historical deployments](deployments/README.md) remain dated records. RPC retention and Testnet resets can limit re-verification.
 
-![Transition Lab compares the retired and successor policies for the same Testnet account](docs/assets/qshield-transition.jpg)
+![Transition Lab compares the retired and successor policies for the same Testnet account](apps/web/assets/qshield-transition.jpg)
 
 [Measurements](docs/BENCHMARKS.md) · [Judge walkthrough and demo script](docs/SUBMISSION.md) · [MIT license](LICENSE) · [Upstream attribution](docs/UPSTREAM.md)
